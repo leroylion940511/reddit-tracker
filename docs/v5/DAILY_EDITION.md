@@ -275,6 +275,14 @@ cleared_item_ids(session, story_id) -> set[int]                  # 查核員判�
 #   SECTIONS、GLOBAL_TOP_N、build_evidence_from_ids 用 orch.X 在呼叫時查找（patch orchestrator 上的名稱照舊有效）；
 #   _section_pitches 的 layout_limits 改用 layout.layout_limits 查找（同 desk_v3），要 patch 就 patch layout 模組
 #   （orchestrator.layout_limits 仍保留這個名稱，但只剩重新匯出）。log 名稱沿用 reddit_tracker.daily.mas.orchestrator。
+# reddit_tracker/daily/mas/review.py（P3-3 拆分第 5 段）
+#   記者／查核流程：review_one（介面同上，記者 v1 → 程式＋查核員查核 → 必要時 CHALLENGE／修稿）、
+#   reporter_draft(session, client, *, edition_date, story, evidence, degraded) -> (headline, deck, body, why_it_matters)、
+#   cleared_item_ids、_cleared_payload、_draft_from_template、_checker_relevance_prompt、_check_and_maybe_revise、
+#   _revise、_checker_llm；orchestrator 以同名重新匯出。_ask、_degrade、_quota_left、_evidence_block、CHECKER_MODES
+#   與 irrelevant_sources 用 orch.X 在呼叫時查找（測試 patch orchestrator.irrelevant_sources／_ask 照舊有效）。
+# reddit_tracker/daily/mas/trace.py（P3-3 拆分第 5 段）
+#   format_trace(session, edition_date, run_variant, cluster_id=None) -> str   # CLI trace；只讀，orchestrator 以同名重新匯出
 # reddit_tracker/daily/blind.py
 export_blind_count(session, dates, *, seed=BLIND_SEED) -> (text, mapping, sha256)
 #   BLIND_SEED = 20261201；EXP2_SEED = 20261211

@@ -1,4 +1,4 @@
-"""P3-3：拆 orchestrator.py 之後（prompts.py、checks.py、desk_v3.py、front.py），舊的 `orchestrator.X` 名稱仍指向同一個物件。"""
+"""P3-3：拆 orchestrator.py 之後（prompts.py、checks.py、desk_v3.py、front.py、review.py、trace.py），舊的 `orchestrator.X` 名稱仍指向同一個物件。"""
 
 from reddit_tracker.daily.mas import orchestrator, prompts
 
@@ -133,3 +133,63 @@ def test_front_section_pitches_reads_patched_layout_and_orchestrator(monkeypatch
     assert out == []
     assert log and "設定不合法" in log[0]
     assert asked == ["section_editor"] * len(orchestrator.SECTIONS)
+
+
+REVIEW_NAMES = [
+    "_check_and_maybe_revise", "_checker_llm", "_checker_relevance_prompt", "_cleared_payload",
+    "_draft_from_template", "_revise", "cleared_item_ids", "reporter_draft", "review_one",
+]
+
+
+def test_orchestrator_reexports_review_and_trace_by_identity():
+    from reddit_tracker.daily.mas import review, trace
+
+    for name in REVIEW_NAMES:
+        assert getattr(orchestrator, name) is getattr(review, name), name
+        assert getattr(review, name).__module__ == review.__name__, name
+    assert orchestrator.format_trace is trace.format_trace
+    assert trace.format_trace.__module__ == trace.__name__
+
+
+def test_review_and_orchestrator_import_in_any_order():
+    import subprocess
+    import sys
+
+    for first in ("review", "trace", "front", "desk_v3", "orchestrator"):
+        code = (f"import reddit_tracker.daily.mas.{first}\n"
+                "from reddit_tracker.daily.mas import desk_v3, front, orchestrator, review\n"
+                "assert review.orch is orchestrator and front.orch is orchestrator and desk_v3.orch is orchestrator\n"
+                "assert orchestrator.review_one is review.review_one\n")
+        done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        assert done.returncode == 0, (first, done.stderr)
+
+
+def test_trace_module_does_not_import_orchestrator_or_llm():
+    # 只讀訊息與版本的 CLI 輸出：不呼叫模型，也不 import orchestrator
+    from reddit_tracker.daily.mas import trace
+
+    imports = [line for line in open(trace.__file__, encoding="utf-8") if line.startswith(("import ", "from "))]
+    for banned in ("orchestrator", "llm", "store"):
+        assert not any(banned in line for line in imports), banned
+
+
+def test_review_looks_up_patched_orchestrator_helpers(monkeypatch):
+    # 記者 v1 走 orch._ask；沒有可用回應時改用模板稿（orch._quota_left 為 0 才降級）
+    from reddit_tracker.daily.mas import review
+    from reddit_tracker.daily.evidence import EvidenceItem
+
+    asked = []
+    monkeypatch.setattr(orchestrator, "_ask", lambda *a, **k: asked.append(k["role"]) or None)
+    monkeypatch.setattr(orchestrator, "_quota_left", lambda client: 0)
+    degraded: list[str] = []
+
+    class _S:
+        id, section, kind = 1, "world", "single_source"
+
+    item = EvidenceItem(outlet="cna", source_id="cna", source_name="中央社", tier="T1", lang="zh-Hant",
+                        title="武契奇宣布提前選舉", summary="塞爾維亞總統武契奇宣布提前舉行國會選舉。",
+                        url="https://www.cna.com.tw/a", published_at="", item_id=7)
+    out = review.reporter_draft(None, None, edition_date=None, story=_S(), evidence=[item], degraded=degraded)
+    assert asked == ["reporter"]
+    assert "reporter" in degraded
+    assert out == review._draft_from_template([item], "single_source")
