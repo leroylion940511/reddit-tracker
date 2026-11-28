@@ -64,6 +64,7 @@
 - 📌 函式本體逐字搬移：用 `ast` 依定義範圍切出，以 `tokenize` 對留在 orchestrator 的 `_ask`、`_degrade`、`_quota_left`、`_evidence_block`、`CHECKER_MODES`、`irrelevant_sources` 加 `orch.` 前綴（f-string 內的 5 處另外補）；把 `orch.` 去掉後和原本 333 行 `diff` 相同，`format_trace` 34 行原樣相同。`irrelevant_sources` 改查 `orch.irrelevant_sources`，`test_checker_zh_fragments` 對 `orchestrator.irrelevant_sources` 的 patch 照舊有效；`front.py`／`desk_v3.py` 的 `orch._revise`、`orch._check_and_maybe_revise` 透過重新匯出照舊可用。提示詞與 schema 沒動，錄音重播、回歸集都過，`request_hash` 沒變。
 - 📌 `run.py`（1,157 行）沒拆：佇列寫「視剩餘時間再拆」，發表前不再動線上主流程，留待發表後再評估。
 - 測試：`tests/test_mas_module_split.py` 加 4 個（9 個名稱＋`format_trace` 重新匯出是同一物件且定義在新模組、五種 import 順序都能在新直譯器載入、`trace.py` 不 import orchestrator／llm／store、`reporter_draft` 走 patch 過的 `orchestrator._ask`／`_quota_left` 並降級成模板稿）；既有測試沒改；worktree 全套 661 passed／7 skipped、ruff 通過。
+- ✅ 併入 main（`dd2a27c`，2026-11-29 07:05 fast-forward）並 `newsroom-reload`（07:10:04，選在每刻鐘第 10 分）：production 全套 664 passed／4 skipped；log 五個 job 註冊、scheduler Python process 1 個（另兩個是 uv 與 caffeinate 包裝層），沒有 `codex version guard` 行（`DAILY_WRITER=gemini` 跳過），重載後無 ERROR／Traceback；收集 tick 落在每刻鐘 10:08。11/30 06:00 準備是 P3-3 拆完後第一期。
 
 ## 本次變更（2026-11-28 夜 — 撰稿模型改 Gemini，已切換 production，志晨要求）
 
