@@ -69,6 +69,7 @@
 - ✅ Lab 清理（志晨同意，2026-11-28 21:30，移到 `~/.Trash/lab-cleanup-20261128/`，約 3.9 GB；清空垃圾桶前可救回）：`gemini-trial/` 五份試跑複本與 `.env.trial`、`desk-v3-demo/demo-fixedclock.db*`（作廢的第一次試跑）；另移除已併入的 worktree `rt-wt-gemini`＋分支 `feat/gemini-writer`、空資料夾 `rt-data-1106`／`rt-data-3d`。**留著**：`rt-backup/`（`DB_BACKUP_DIR`）、`rt-data-1123/reddit_tracker.db`、`exp2-*`、`env.bak-*`、`desk-v3-demo/demo.db`（`scripts/export_replay_fixture.py` 用）、`reddit_tracker_backups/`、`rt-wt-auto/`、實驗一時期的小檔（發表後再清）。
 - ℹ️ 11/29 06:30 有一次性定時任務 `reddit-tracker-gemini-first-edition-check` 唯讀檢查第一期，結果補在下一行之後。
 - ➡️ 看 11/29 06:00 準備：log 不能有 `gemini unavailable`，`llm_records` 應全是 `provider=gemini`、`model_version=gemini-3.8-flash`。報告（`docs/report.md`）要註明試刊與實驗一～三用 Codex、11/29 起線上改 Gemini。Codex CLI 不再是線上依賴，可以升級（只影響重跑實驗腳本時的版本比對）。
+- ℹ️ 11/29 06:00 結果：正常。準備 06:00:00→06:02:43 跑完（edition id=34，`drafted`，`articles=12 degraded=[]`，P 影子 06:00:54 寫出），log 無 `gemini unavailable`／`call failed`／`MAX_TOKENS`／HTTP 4xx/5xx／Traceback，準備期間收集無 `database is locked`（最後一次是 11/26）。`llm_records` 29 筆全 `gemini`／`gemini-3.8-flash`、全成功：M 24 筆 in 10,325／out 5,178，平均 4.4 s、最大 7.3 s；P 5 筆 in 11,712／out 4,187，平均 10.1 s、最大 24.5 s。12 篇全 `writer=mas`、中文字比例 0.84–0.99、沒有修稿說明外洩、`why_it_matters` 無空白。估成本約 0.052 美元（M 0.027＋P 0.025）。
 
 ## 本次變更（2026-11-28 晚 — 拆 `orchestrator.py` 第 4 段 `front.py`，佇列第 15 項 P3-3，`claude-auto`，自動開發）
 
