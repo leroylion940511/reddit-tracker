@@ -5,7 +5,7 @@
 > 2026-11-23 以前的「本次變更」段落已搬到 `docs/archive/`（見文末「更早的紀錄」）；正文引用的舊段落請到那裡找。
 > 下面各段裡的「➡️ 下一步」是當時寫的，現況一律以本節「下一步」為準。
 
-**Last updated:** 2026-11-29 19:40（分支 `feat/mas-discussion`：MAS 深化討論 `MAS_DISCUSSION`，Gemini 試跑完成，見「本次變更（2026-11-29 晚）」；**還沒併入 main**）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
+**Last updated:** 2026-11-29 19:50（MAS 深化討論 `MAS_DISCUSSION` 併入 main 並在 production 開啟，11/30 06:00 是第一期，見「本次變更（2026-11-29 晚）」）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
 
 ## 線上現況（2026-11-25 19:00 查證）
 
@@ -13,7 +13,7 @@
 
 - **服務**：newsroom（11/24 17:01 重載後一直在跑，scheduler Python process 1 個）、rsshub 兩個 LaunchAgent。
 - **出刊**：11/25 06:00–06:08 準備（P 影子＋M 組），12 篇、`degraded=[]`；08:35 發行（Telegram 557、558，`daily_editions` id 30）。11/24 同樣正常（555、556）。11/25 有一次 Codex 呼叫 150 秒逾時，重試成功。
-- **開關**：`DAILY_MODE=mas`、P 影子開、人工核可關（`DAILY_REQUIRE_APPROVAL=false`，第一期是 11/15）、`MAS_NOISE_CHECK=true`（第一期 11/24；11/24、11/25 有沒有 HOLD 要看 DB，沒有查）。desk-v3 各開關、`MAS_FULL_EVIDENCE`、`FACT_CHECKER_PER_SOURCE` 都關。
+- **開關**：⚠️ 2026-11-29 19:40 起加開 `MAS_DISCUSSION`、`MAS_MORE_INTERACTION`，`LLM_DAILY_LIMIT` 60 → 100（見「本次變更（2026-11-29 晚）」）。以下是 11/25 查證時的狀態：`DAILY_MODE=mas`、P 影子開、人工核可關（`DAILY_REQUIRE_APPROVAL=false`，第一期是 11/15）、`MAS_NOISE_CHECK=true`（第一期 11/24；11/24、11/25 有沒有 HOLD 要看 DB，沒有查）。desk-v3 各開關、`MAS_FULL_EVIDENCE`、`FACT_CHECKER_PER_SOURCE` 都關。
 - **版本**：⚠️ 2026-11-28 夜起撰稿改 Gemini（`gemini-3.8-flash`），Codex 版本守門因 `DAILY_WRITER=gemini` 跳過。之前：Codex CLI 0.166.0，11/25 06:00 `codex version guard ok`；tag `final-1120` 已 push。
 - **資料庫**：production 約 718 MB；Alembic 最新 `c5e1a9d3f207`（desk-v3 `item_fulltext`，11/14 部署；11/23 複本確認）。
 - **git**：查證當下 main `a934e8b`，領先 origin/main（`73fddf5`）8 個 commit，**還沒 push**（👤）。
@@ -75,11 +75,25 @@
   - 編輯會議：總編問了三題，兩題質疑頭版分量、一題指出國際版和科技版重複報黃仁勳。三版都換了稿，黃仁勳相關稿從 3 篇降成 2 篇。
   - 審稿與仲裁：台灣版主編退一篇，理由是「前執行長」寫錯，但證據原文就是如此。記者引證據反駁，總編仲裁判記者對。
   - 第一次開組試跑抓到 bug：換稿沿用舊角度，三版審稿都以「角度不符」退稿，平白多 9 次呼叫；另外 DECISION 停在 pending。兩者都已修正並加測試，修正後重跑才是上述結果。
+- ✅ 志晨同意後，2026-11-29 19:28 以 fast-forward 併入 main（`ffb5fec`）。production 全套 692 passed／4 skipped。
+- ✅ production `.env` 改了三項，原檔備份在 `~/Documents/Developer/Lab/rt-data-1123/env.bak-1129`：
+  - `LLM_DAILY_LIMIT` 60 → 100
+  - 新增 `MAS_DISCUSSION=true`
+  - 新增 `MAS_MORE_INTERACTION=true`
+  - `MAS_OPEN_LAYOUT`、`MAS_RICH_CONTEXT`、全文相關開關照舊關閉。
+- ✅ 19:40:03 執行 `newsroom-reload`（選在每刻鐘第 10 分）：五個 job 都註冊了，scheduler Python process 1 個，19:40 之後沒有 ERROR／WARNING／Traceback。收集 tick 落在每刻鐘的 10:06。
+- 報告 `docs/report.md` 6.3 已註明：11 月 30 日那期起，M 組比第五章多三個討論回合，數字不能和實驗、試刊直接比較。
 - ➡️ 下一步：
-  1. 👤 志晨決定是否併入 main（fast-forward）。併入不會改變線上行為，因為開關預設關閉。
-  2. 👤 要線上開啟時，`.env` 要改三項：`LLM_DAILY_LIMIT=100`、`MAS_DISCUSSION=true`、`MAS_MORE_INTERACTION=true`，再 `newsroom-reload`（選在每刻鐘第 10–13 分）。開啟後觀察幾期：主編是否被問就換稿、總編會不會駁回。
-  3. 報告 `docs/report.md`：開啟後註明開啟日期，以及流程和實驗一～三的差異。
-  4. Lab 兩份試跑 DB（各約 690 MB）看完回放可以刪。
+  1. 看 11/30 06:00 準備：
+     - log 不能有 `call failed`／`MAX_TOKENS`／Traceback。
+     - `edition.stats["discussion_log"]` 要有編輯會議與審稿紀錄，`degraded=[]`，訊息數小於 120，M 組呼叫約 40–50 次。
+     - 08:35 正常發行。
+  2. 觀察 3–5 期：
+     - 主編是否被問就換稿（試跑時三題都換）。
+     - 總編會不會駁回。
+     - 仲裁判誰贏的比例。
+     - 如果換稿過多，可以考慮在答辯提示詞強調「堅持也是選項」。這會改 `request_hash`，只影響開啟後的期數。
+  3. Lab 兩份試跑 DB（各約 690 MB）看完回放可以刪。
 
 ## 本次變更（2026-11-29 早 — 拆 `orchestrator.py` 第 5 段 `review.py`＋`trace.py`，佇列第 15 項 P3-3 完成，`claude-auto`，自動開發）
 
