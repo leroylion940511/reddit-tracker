@@ -702,3 +702,128 @@ _eic_revisions(session, *, edition_date, client, clock, hold_ids, evidence_of, r
 - `daily/run.py`：有命中時 `edition.stats["noise_hold"] = {story_id: {欄位: [片段]}}`；沒有命中不加這個鍵（關閉時 stats 不變）。
 - P 組（`writer.py`）與實驗二（`eval/exp2.py`）不受影響。
 - 測試：`tests/test_noise_hold.py`（關閉時雜訊稿照常出全文；開啟時只扣那一篇、訊息內容、重跑不重複）。
+
+## MAS 深化討論（`MAS_DISCUSSION`，2026-11-29，預設關閉）
+
+目的：讓 M 組更像真的編輯部，多出三個討論回合，分別是選題會議、分版主編讀稿，以及爭議交由第三方裁決。設計與試跑結果見 `docs/eval/mas_discussion_trial.md`。
+
+| 設定鍵 | 預設 | 作用 |
+| --- | --- | --- |
+| `MAS_DISCUSSION`（`mas_discussion`） | false | 開啟 D1–D3；只在自動模式（`run_mas` 沒傳 `pitches`）作用。T2 的 D3 仲裁在 `review_one` 內，開關打開就作用 |
+| `MAS_MAX_MESSAGES`（`mas_max_messages`） | 120 | 開關打開時的每期訊息上限；關閉時固定 `MAX_MESSAGES = 80` |
+
+關閉時不呼叫新提示詞、不發新訊息，上限照舊是 80，既有請求與 `request_hash` 逐字不變。建議與 `MAS_MORE_INTERACTION` 一起開，`MAS_OPEN_LAYOUT` 可以獨立開關。P 組不經過 `run_mas`，不受影響。
+
+### 流程中的位置（`run_mas`）
+
+```
+PITCH ×3 版 →（desk-v3 B3/C1 刪稿＋申訴）→ D1 editorial_meeting → 記者 v1＋T2 查核（含 D3 仲裁）
+→ D2 desk_review → 版面預審／T1／T3 → desk-v3 C2/C3 → 主稿縮短 → 文稿編輯 → 雜訊檢查
+```
+
+### 介面（`daily/mas/discussion.py`、`daily/mas/protocol.py`、`daily/mas/prompts.py`）
+
+```python
+# protocol.py
+ALLOWED += {("eic", "QUESTION"), ("section_editor", "ANSWER"), ("section_editor", "REQUEST_REVISION")}
+SETTLED_TYPES += ("QUESTION", "ANSWER")
+message_limit() -> int                      # MAS_DISCUSSION ? MAS_MAX_MESSAGES : MAX_MESSAGES
+message_count(session, edition_date, run_variant) -> int
+
+# discussion.py
+enabled() -> bool
+can_run(session, client, edition_date, *, calls, messages, log, name) -> bool
+guard_questions(proposed, pitch_section: dict[int, str], bench: dict[str, list[int]], limit=3) -> list[dict]
+guard_answer(answer, *, bench_ids, section_count, section_min) -> tuple[dict, str | None]
+guard_rulings(proposed, story_ids) -> dict[int, tuple[verdict, why]]
+editorial_meeting(session, *, edition_date, pitches, evidence_of, reasons, client, clock, result) -> list[Pitch]
+program_problems(version, evidence) -> list[str]
+arbitrate(session, *, edition_date, story, version, evidence, kind: "checker"|"editor", dispute: dict, rebut: str,
+          client, clock, corr, log=None) -> "CHECKER" | "EDITOR" | "REPORTER" | None
+guard_desk_review(review, reviewable: set[int]) -> tuple[story_id, problem, detail] | None
+desk_review(session, *, edition_date, pitches, client, clock, hold_ids, evidence_of, result, day_context=None) -> None
+
+# orchestrator.MasResult
+discussion_log: list[str]                   # 各回合經過與跳過原因；有內容時寫進 edition.stats["discussion_log"]
+```
+
+常數：`MEETING_MAX_QUESTIONS = 3`、`MEETING_TEXT_CHARS = 120`、`BENCH_PER_SECTION = 4`、`ARBITRATE_MAX = 3`（每期）、`MESSAGE_RESERVE = 10`、`LATE_QUOTA_RESERVE = 8`。
+
+### 停止條件（`can_run`，每回合開始前檢查）
+
+- 額度：`_quota_left(client)` 不是 None 時（已含 06:00 準備截止時間），編輯會議要剩 `2 + 3 + 2 × 提案數 + 10` 格；審稿每版要剩 `3 + 8` 格，仲裁要剩 `1 + 8` 格。
+- 訊息：`message_limit() − 本期訊息數` 至少要有這回合最多會發的則數再加 10（會議 10、審稿每版 8、仲裁 3）。
+- 每回合只跑 1 輪，不追問。仲裁每期最多 3 次；超過或不夠時回 None，照沒有仲裁的舊流程走。
+- 不符合條件時整回合跳過，原因記進 `discussion_log`。
+
+### D1 編輯會議（訊息 `QUESTION`／`ANSWER`／`DECISION action=MEETING`，correlation `MT-YYYYMMDD-NNN`）
+
+1. 總編提問（`EIC_SYSTEM + MEETING_QUESTION_SUFFIX`、`MEETING_QUESTION_SCHEMA`）
+   - user 有三個欄位：
+     - `max_questions`
+     - `pitches`：每篇有 `story_id`、`section`、`score`、`title`、`angle`、`priority`，選填 `reason`，再加 `rich_fields` 的 `summary`、`outlets`、`outlet_count`。
+     - `bench`：每版從 `section_pool` 取還沒發過 PITCH 的前 4 篇，每篇有 `story_id`、`score`、`title`、`kind`。
+   - 回 `{"questions": [{"story_id", "issue": DUPLICATE|WEAK|ANGLE|BALANCE|FRONT, "question", "suggest_story_id"}]}`。
+   - 護欄（`guard_questions`）：只問本期提案，每篇、每版最多 1 題，最多 3 題，`question` 非空、截到 120 字；`suggest_story_id` 不在同版 bench 就改成 null。
+   - 沒有提問：發一則 `DECISION`（`questions=0`、`why="提案全數通過"`）。回應無效：不發訊息，維持原提案。
+2. 每題發 `eic → section_editor QUESTION`（`story_id`＝被問的稿；payload `{section, issue, question, suggest_story_id}`）。
+3. 分版主編答辯（`MEETING_ANSWER_SYSTEM`、`MEETING_ANSWER_SCHEMA`）
+   - user 是 `{section, question, pitch, bench}`，bench 加 `rich_fields`。
+   - 回 `{"response": KEEP|REANGLE|SWAP|WITHDRAW, "new_angle", "swap_in", "why"}`。
+   - 護欄（`guard_answer`）：不合規則一律當 KEEP，並記 `program_reason`。
+     - REANGLE 要有新角度（截 40 字）。
+     - SWAP 只能換同版 bench 的稿。
+     - WITHDRAW 不能讓該版少於 `max(1, MAS_SECTION_MIN)` 篇。
+   - 發 `section_editor → eic ANSWER`。
+4. 有非 KEEP 的答辯才請總編裁定（`EIC_SYSTEM + MEETING_RULING_SUFFIX`、`MEETING_RULING_SCHEMA`）
+   - user 是 `{"exchanges": [...]}`，換稿時附 `swap_in_title`。
+   - 回 `{"rulings": [{"story_id", "verdict": ACCEPT|OVERRULE, "why"}]}`。
+   - 沒裁到或回應無效的一律 OVERRULE（`guard_rulings`）。
+5. 套用 ACCEPT：
+   - REANGLE：改 `Pitch.angle`。
+   - WITHDRAW：移出 pitches。
+   - SWAP：換成新的 `Pitch`。換入的稿是 report 而且沒有注入標記，才沿用原本的 priority，否則改成 section。另外補發一則 `section_editor → eic PITCH`，payload 加 `reason="編輯會議換入（換下 N）"`、`meeting=true`、`replaces`。
+   - 最後發 `eic → section_editor DECISION`，payload 是 `{action: "MEETING", by: eic|program, questions, rulings: [{story_id, response, verdict, why, new_angle?, swap_in?}], changes: [str], why}`。
+   - 全期篇數不會增加。被換下或撤下的稿不寫稿，它的 PITCH 留在紀錄裡。
+
+### D2 分版主編審稿（訊息 `section_editor → reporter REQUEST_REVISION`，correlation `DE-YYYYMMDD-NNN`）
+
+- 時機：所有提案稿都跑完 T2 之後、`safe_pitches`／排頭版之前。記者已降級就整段跳過。
+- 每版 1 次呼叫（`DESK_REVIEW_SYSTEM`、`DESK_REVIEW_SCHEMA`）。
+  - user 是 `{section, stories}`，每篇有 `story_id`、`angle`、`headline`、`deck`、`body`、`why_it_matters`、`source_title`，只列本版最新版 `status=checked`、非 HOLD 的稿。
+  - 回 `{action: OK|REQUEST_REVISION, story_id, problem: LEDE|CLARITY|MISSING_CONTEXT|ANGLE|HEADLINE, detail}`。
+  - 護欄（`guard_desk_review`）：每版最多退 1 篇，`detail` 非空、截到 120 字，problem 不合法就改成 CLARITY。
+- 退稿：
+  - 發 `REQUEST_REVISION`（payload `{detail, problem, by: "section_editor", section}`）。
+  - 記者請求的 user 開頭是 `分版主編 REQUEST_REVISION（問題）：detail`，後面接原稿與證據塊，`REPORTER_SYSTEM`＋`DRAFT_SCHEMA`。
+- 記者回應：
+  - REVISE：寫新版，發 `reporter → section_editor REVISION_DONE`，再用同一個 `DE-` correlation 走 `_check_and_maybe_revise` 重驗。重驗變成 HOLD 就加進 `hold_ids`。
+  - REBUT：發 `reporter → section_editor REBUT`，交給 D3 仲裁（kind=editor）。
+    - 判 EDITOR：記者再改一次，user 開頭加「總編仲裁：採分版主編意見，必須改稿，不能再反駁。」。再反駁或回應無效就維持原稿。
+    - 判 REPORTER，或仲裁沒開：維持原稿。
+
+### D3 總編仲裁（訊息 `eic → fact_checker|section_editor DECISION action=ARBITRATE`）
+
+- 系統提示詞是 `arbitrate_system(kind)`，總編仲裁用獨立的系統提示詞（不用 `EIC_SYSTEM`，因為它限定總編只決定版位）。schema 是 `arbitrate_schema(kind)`，回 `{side: CHECKER|EDITOR|REPORTER, why}`。user 是 `{dispute, rebut, story: {headline, deck, body}, evidence: 證據塊}`。
+- 結果記在 payload：`{action: "ARBITRATE", dispute: kind, side, by: eic|program, why, program_reason?}`。總編回應無效時，判給提出異議的一方，`by=program`。
+- 程式護欄（只限 kind=checker）：`program_problems(version, evidence)` 有問題時，總編不能判 REPORTER，一律改成 CHECKER 並寫 `program_reason`。問題有兩種：數字在證據裡找不到，或稿件 `source_ids` 仍引用已刪除的來源。
+- T2 的接法（`review._checker_llm`，只在開關打開而且這次判斷是記者反駁後的重判）：
+  - 查核員接受反駁（不是 CHALLENGE）：補發 `system → reporter RELEASE`（`"查核員接受記者反駁，放行"`）。關閉時照舊不發，所以舊的「協商串沒有結局」只有關閉時才會出現。
+  - 查核員仍 CHALLENGE，而且沒轉成 HOLD：呼叫 `arbitrate`。
+    - 判 REPORTER：版本設成 `checked`，發 `system RELEASE`（`"總編仲裁採記者說法，放行"`）。
+    - 判 CHECKER：記者修稿的 user 開頭加「總編仲裁：採查核員意見，必須改稿，不能再反駁。」。記者再反駁或沒有正文時，發 `system → human HOLD`（`"總編仲裁要求改稿，記者沒有可用的修改，HOLD"`）。
+    - 回 None（仲裁沒開）：照舊流程。
+
+### 回放與 trace
+
+- `replay.TYPE_LABELS`／`newsroom_page.TYPE_LABELS` 加 `QUESTION` 提問、`ANSWER` 答辯。
+- `PITCH_DECISIONS` 加 `MEETING`。`_desk_decision_text` 加兩種文字：`MEETING`（逐題用標題列出處理與裁定）和 `ARBITRATE`（採哪方說法）。
+- beat 的放法：
+  - QUESTION／ANSWER：`phase=pitch`、`walk`。
+  - 分版主編的 REQUEST_REVISION：`phase=write`、`walk`。
+  - ARBITRATE：`phase=write`。
+  - DECISION 的 `detail.action` 帶 payload 的 action。
+  - 會議換入的 PITCH，在該版提案的 `detail.pitches[]` 加 `meeting: true, replaces`。
+- `build_card.counts` 加 `questions`、`answers`、`meetings`、`arbitrations`。`office.html` 在這些數字大於 0 時，多顯示 KPI 與 Markdown 那一行，泳道配色也加 QUESTION、ANSWER。
+- `format_trace` 不用改。
+- 測試：`tests/test_mas_discussion.py`。

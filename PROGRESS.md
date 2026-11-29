@@ -5,7 +5,7 @@
 > 2026-11-23 以前的「本次變更」段落已搬到 `docs/archive/`（見文末「更早的紀錄」）；正文引用的舊段落請到那裡找。
 > 下面各段裡的「➡️ 下一步」是當時寫的，現況一律以本節「下一步」為準。
 
-**Last updated:** 2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
+**Last updated:** 2026-11-29 19:15（分支 `feat/mas-discussion`：MAS 深化討論 `MAS_DISCUSSION`，見「本次變更（2026-11-29 晚）」；**還沒併入 main**）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
 
 ## 線上現況（2026-11-25 19:00 查證）
 
@@ -55,6 +55,24 @@
 - 開發回放頁用 `tests/fixtures/replay/2026-11-19_mas.json`（11/19 M 組真實 `build_replay` 輸出，2026-11-23 從 production DB 唯讀匯出；有 recorded 時間、3 次 CHALLENGE、改稿請求、版面異議），不必碰 DB。
 - 回放頁只讀、不能改稿；不改 `request_hash`、提示詞、線上撰稿流程，所以不影響實驗數字。動到 `reddit_tracker/daily/replay.py`／`office.html` 會被 web 載入，但 newsroom 排程不載入 web，**不需要重載 newsroom**（web 是手動起的 FastAPI）。
 - 視覺檢查：自動開發 session 沒有瀏覽器可用（production checkout 不能放 `launch.json`），改用 fixture 寫測試；畫面由互動 session 截圖確認。
+
+## 本次變更（2026-11-29 晚 — MAS 深化討論 `MAS_DISCUSSION`，分支 `feat/mas-discussion`，志晨要求）
+
+志晨想讓 M 組更像真的編輯部。這次加三個討論回合，worktree 在 `~/Documents/Developer/Lab/rt-wt-discuss`。介面見 `docs/v5/DAILY_EDITION.md`「MAS 深化討論」。
+
+- ✅ 新開關 `MAS_DISCUSSION`（預設關閉）與 `MAS_MAX_MESSAGES`（預設 120，只在開啟時取代 80）。開啟後多三個回合，都在新檔 `daily/mas/discussion.py`：
+  - D1 編輯會議：總編質詢最多 3 題 → 分版主編答辯（堅持／改角度／換候選稿／撤稿）→ 總編裁定。
+  - D2 分版主編審稿：每版最多退 1 篇，記者修完照原流程重驗。
+  - D3 總編仲裁：記者反駁、查核員或主編仍堅持時由總編裁決。程式查出的數字問題與已刪除來源，總編不能推翻。
+  - 每回合只跑 1 輪，額度、訊息或截止時間不夠就跳過，原因記在 `edition.stats["discussion_log"]`。
+- ✅ 白名單加 `QUESTION`、`ANSWER` 與分版主編的 `REQUEST_REVISION`。回放頁加標籤、會議 beat、R4 的 `questions`／`answers`／`meetings`／`arbitrations`。
+- ✅ 關閉時請求、訊息與上限都不變：錄音重播、回歸集、desk-v3 測試都原樣過。`test_mas_module_split` 的提示詞計數改成排除新的 `MEETING_`／`DESK_`／`ARBITRATE_` 常數。
+- 測試：新增 `tests/test_mas_discussion.py`（25 個）。全套 686 passed／7 skipped，ruff 通過。
+- ✅ Lab 空跑：用 `DAILY_WRITER=fake` 在 `rt-data-1123` 複本跑 11/24 一期，開 `MAS_DISCUSSION`＋`MAS_MORE_INTERACTION`。結果 12 篇、`degraded=[]`，三個回合都有執行，因為假模型不會提問或退稿，所以都沒有實際互動；複本已刪除。`gemini-trial/run_trial.sh` 改成可以用 `WT`、`TRIAL_TAG`、`LLM_DAILY_LIMIT` 覆蓋設定（原檔備份 `run_trial.sh.bak-1129`）。
+- ➡️ 下一步：
+  1. 用 Gemini 試跑兩組（關／開），比較品質，寫進 `docs/eval/mas_discussion_trial.md`。需要 `gemini-trial/.env.trial` 的 API key（👤）。
+  2. 志晨決定是否併入 main。
+  3. 線上開啟前，`LLM_DAILY_LIMIT` 要從 60 調到 100，這要改 `.env`（👤）。之後報告要註明開啟日期，以及流程和實驗一～三的差異。
 
 ## 本次變更（2026-11-29 早 — 拆 `orchestrator.py` 第 5 段 `review.py`＋`trace.py`，佇列第 15 項 P3-3 完成，`claude-auto`，自動開發）
 
