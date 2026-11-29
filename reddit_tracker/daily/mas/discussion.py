@@ -61,6 +61,7 @@ MEETING_MESSAGES = 2 * MEETING_MAX_QUESTIONS + 1 + MEETING_MAX_QUESTIONS  # QUES
 DESK_MESSAGES = 8  # REQUEST_REVISION、REVISION_DONE／REBUT、仲裁 DECISION、重驗的 CHALLENGE／RELEASE…
 ARBITRATE_MAX = 3  # 每期最多仲裁幾次
 BENCH_PER_SECTION = 4  # 會議上給總編看的每版候選（沒入選）篇數
+ANGLE_CHARS = 80  # 會議改角度／換稿的新角度上限（11/30 第一期 42、52 字被原本的 40 字截斷）
 SECTIONS = ("taiwan", "world", "tech")
 
 
@@ -143,7 +144,7 @@ def guard_answer(answer, *, bench_ids: list[int], section_count: int, section_mi
     response = answer["response"]
     out = {"response": response, "new_angle": "", "swap_in": None, "why": _short(answer.get("why"))}
     if response == "REANGLE":
-        out["new_angle"] = _short(answer.get("new_angle"), 40)
+        out["new_angle"] = _short(answer.get("new_angle"), ANGLE_CHARS)
         if not out["new_angle"]:
             return {**keep, "why": out["why"]}, "改角度但沒有寫新角度，維持原提案"
     elif response == "SWAP":
@@ -151,7 +152,7 @@ def guard_answer(answer, *, bench_ids: list[int], section_count: int, section_mi
         if not _is_id(swap) or swap not in bench_ids:
             return {**keep, "why": out["why"]}, f"換稿 {swap!r} 不在本版候選池，維持原提案"
         out["swap_in"] = swap
-        out["new_angle"] = _short(answer.get("new_angle"), 40)
+        out["new_angle"] = _short(answer.get("new_angle"), ANGLE_CHARS)
     elif response == "WITHDRAW" and section_count - 1 < max(1, section_min):
         return {**keep, "why": out["why"]}, f"撤稿會讓本版少於 {max(1, section_min)} 篇，維持原提案"
     return out, None
@@ -294,7 +295,7 @@ def editorial_meeting(session, *, edition_date, pitches: list[Pitch], evidence_o
             new_id = x["swap_in"]
             front_ok = kind_of.get(new_id) == "report" and not evidence_has_injection(evidence_of.get(new_id) or [])
             # 換入稿的角度：主編答辯給的 new_angle，沒給就用換入稿的標題（不能沿用被換下那篇的角度）
-            angle = x["new_angle"] or _short(bench_title.get(new_id), 40) or pitch.section
+            angle = x["new_angle"] or _short(bench_title.get(new_id), ANGLE_CHARS) or pitch.section
             new = Pitch(section=pitch.section, story_id=new_id, angle=angle,
                         priority=pitch.priority if front_ok else "section")
             out[index] = new

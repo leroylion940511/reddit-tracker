@@ -747,7 +747,7 @@ desk_review(session, *, edition_date, pitches, client, clock, hold_ids, evidence
 discussion_log: list[str]                   # 各回合經過與跳過原因；有內容時寫進 edition.stats["discussion_log"]
 ```
 
-常數：`MEETING_MAX_QUESTIONS = 3`、`MEETING_TEXT_CHARS = 120`、`BENCH_PER_SECTION = 4`、`ARBITRATE_MAX = 3`（每期）、`MESSAGE_RESERVE = 10`、`LATE_QUOTA_RESERVE = 8`。
+常數：`MEETING_MAX_QUESTIONS = 3`、`ANGLE_CHARS = 80`、`MEETING_TEXT_CHARS = 120`、`BENCH_PER_SECTION = 4`、`ARBITRATE_MAX = 3`（每期）、`MESSAGE_RESERVE = 10`、`LATE_QUOTA_RESERVE = 8`。
 
 ### 停止條件（`can_run`，每回合開始前檢查）
 
@@ -771,8 +771,8 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
    - user 是 `{section, question, pitch, bench}`，bench 加 `rich_fields`。
    - 回 `{"response": KEEP|REANGLE|SWAP|WITHDRAW, "new_angle", "swap_in", "why"}`。
    - 護欄（`guard_answer`）：不合規則一律當 KEEP，並記 `program_reason`。
-     - REANGLE 要有新角度（截 40 字）。
-     - SWAP 只能換同版 bench 的稿，`new_angle`（截 40 字）是換入稿的角度。
+     - REANGLE 要有新角度（截 `ANGLE_CHARS`＝80 字；2026-11-30 前是 40 字）。
+     - SWAP 只能換同版 bench 的稿，`new_angle`（同樣截 80 字）是換入稿的角度。
      - WITHDRAW 不能讓該版少於 `max(1, MAS_SECTION_MIN)` 篇。
    - 發 `section_editor → eic ANSWER`。
 4. 有非 KEEP 的答辯才請總編裁定（`EIC_SYSTEM + MEETING_RULING_SUFFIX`、`MEETING_RULING_SCHEMA`）

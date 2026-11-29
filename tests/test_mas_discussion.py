@@ -154,6 +154,10 @@ def test_guard_answer_rules():
     assert g(None)[0]["response"] == "KEEP" and g(None)[1]
     assert g({"response": "REANGLE", "new_angle": " 經濟面 ", "why": "w"})[0]["new_angle"] == "經濟面"
     assert g({"response": "REANGLE", "new_angle": "", "why": "w"})[0]["response"] == "KEEP"
+    # 11/30 第一期：52 字的新角度不能被截斷；超過 ANGLE_CHARS 才截
+    long_angle = "杜特蒂涉反人類罪受審即將開庭，菲律賓受害家屬爭取遲來正義，焦點轉向國際刑事法院對前國家元首的追責意義"
+    assert g({"response": "SWAP", "swap_in": 11, "new_angle": long_angle, "why": "w"})[0]["new_angle"] == long_angle
+    assert len(g({"response": "REANGLE", "new_angle": "甲" * 200, "why": "w"})[0]["new_angle"]) == discussion.ANGLE_CHARS
     assert g({"response": "SWAP", "swap_in": 12, "why": "w"}) == (
         {"response": "SWAP", "new_angle": "", "swap_in": 12, "why": "w"}, None)
     assert g({"response": "SWAP", "swap_in": 99, "why": "w"})[0]["response"] == "KEEP"
