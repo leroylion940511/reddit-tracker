@@ -214,8 +214,23 @@ def test_meeting_swap_accepted_changes_section(session, discuss_on):
     assert meeting.payload["by"] == "eic" and meeting.payload["changes"] == [f"{old} 換成 {new}"]
     swap_pitch = [m for m in _messages(session, "PITCH") if (m.payload or {}).get("meeting")]
     assert [m.story_id for m in swap_pitch] == [new] and swap_pitch[0].payload["replaces"] == old
+    # 沒給 new_angle：換入稿的角度用它的標題，不沿用被換下那篇的「國會」
+    assert swap_pitch[0].payload["angle"].startswith("武契奇事件1-")
+    assert meeting.status == "handled"
     assert latest_version(session, new) is not None and latest_version(session, old) is None
     assert any("編輯會議" in line for line in result.discussion_log)
+
+
+def test_meeting_swap_uses_answer_angle(session, discuss_on):
+    def swap(data):
+        return json.dumps({"response": "SWAP", "new_angle": "選後政局", "swap_in": data["bench"][0]["story_id"],
+                           "why": "更新"})
+
+    _run(session, {"question": _ask_world, "answer": swap,
+                   "ruling": lambda d: json.dumps({"rulings": [{"story_id": d["exchanges"][0]["story_id"],
+                                                                "verdict": "ACCEPT", "why": "同意"}]})})
+    [swap_pitch] = [m for m in _messages(session, "PITCH") if (m.payload or {}).get("meeting")]
+    assert swap_pitch.payload["angle"] == "選後政局"
 
 
 def test_meeting_overrule_keeps_pitch(session, discuss_on):
@@ -319,6 +334,7 @@ def test_desk_rebut_reporter_wins_arbitration(session, discuss_on):
     assert len(rulings) == 3 and all(r.payload["side"] == "REPORTER" and r.payload["dispute"] == "editor"
                                      and r.recipient_role == "section_editor" for r in rulings)
     assert all(latest_version(session, r.story_id).version == 1 for r in rulings)
+    assert all(r.status == "handled" for r in rulings)
 
 
 def test_desk_rebut_editor_wins_then_reporter_revises(session, discuss_on):

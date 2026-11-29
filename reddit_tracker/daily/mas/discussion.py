@@ -94,6 +94,13 @@ def _is_id(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def _settle(session, message) -> None:
+    """會議裁定、仲裁發出即結案（同 desk-v3 C2 的 DECISION）；被上限標成 expired 的不動。"""
+    if message.status == "pending":
+        message.status = "handled"
+        session.flush()
+
+
 def _short(value, limit: int = MEETING_TEXT_CHARS) -> str:
     return str(value or "").strip()[:limit]
 
@@ -144,6 +151,7 @@ def guard_answer(answer, *, bench_ids: list[int], section_count: int, section_mi
         if not _is_id(swap) or swap not in bench_ids:
             return {**keep, "why": out["why"]}, f"換稿 {swap!r} 不在本版候選池，維持原提案"
         out["swap_in"] = swap
+        out["new_angle"] = _short(answer.get("new_angle"), 40)
     elif response == "WITHDRAW" and section_count - 1 < max(1, section_min):
         return {**keep, "why": out["why"]}, f"撤稿會讓本版少於 {max(1, section_min)} 篇，維持原提案"
     return out, None
@@ -209,10 +217,11 @@ def editorial_meeting(session, *, edition_date, pitches: list[Pitch], evidence_o
     questions = guard_questions(data.get("questions") if isinstance(data, dict) else None, section_of, bench_ids)
     if not questions:
         if isinstance(data, dict):
-            post_message(session, run_variant=MAS, edition_date=edition_date, sender="eic", recipient="section_editor",
-                         type="DECISION", now=clock.tick(), llm_call_id=question_call,
-                         payload={"action": "MEETING", "by": "eic", "questions": 0, "rulings": [], "changes": [],
-                                  "why": "提案全數通過"})
+            _settle(session, post_message(
+                session, run_variant=MAS, edition_date=edition_date, sender="eic", recipient="section_editor",
+                type="DECISION", now=clock.tick(), llm_call_id=question_call,
+                payload={"action": "MEETING", "by": "eic", "questions": 0, "rulings": [], "changes": [],
+                         "why": "提案全數通過"}))
         log.append("編輯會議：總編沒有提問" if isinstance(data, dict) else "編輯會議：總編沒有可用的回應，維持原提案")
         return pitches
     counts: dict[str, int] = {}
@@ -261,6 +270,7 @@ def editorial_meeting(session, *, edition_date, pitches: list[Pitch], evidence_o
                                 [x["story_id"] for x in contested])
         by = "eic" if isinstance(data, dict) else "program"
     kind_of = {s.id: s.kind for s in stories}
+    bench_title = {b.id: bench_card(b)["title"] for pool in bench.values() for b in pool}
     out = list(pitches)
     changes: list[str] = []
     record: list[dict] = []
@@ -283,7 +293,9 @@ def editorial_meeting(session, *, edition_date, pitches: list[Pitch], evidence_o
         elif x["response"] == "SWAP":
             new_id = x["swap_in"]
             front_ok = kind_of.get(new_id) == "report" and not evidence_has_injection(evidence_of.get(new_id) or [])
-            new = Pitch(section=pitch.section, story_id=new_id, angle=pitch.angle,
+            # 換入稿的角度：主編答辯給的 new_angle，沒給就用換入稿的標題（不能沿用被換下那篇的角度）
+            angle = x["new_angle"] or _short(bench_title.get(new_id), 40) or pitch.section
+            new = Pitch(section=pitch.section, story_id=new_id, angle=angle,
                         priority=pitch.priority if front_ok else "section")
             out[index] = new
             reasons[new_id] = f"編輯會議換入（換下 {sid}）"
@@ -293,11 +305,12 @@ def editorial_meeting(session, *, edition_date, pitches: list[Pitch], evidence_o
                                   "reason": reasons[new_id], "meeting": True, "replaces": sid})
             changes.append(f"{sid} 換成 {new_id}")
     accepted = sum(1 for r in record if r["verdict"] == "ACCEPT")
-    post_message(session, run_variant=MAS, edition_date=edition_date, sender="eic", recipient="section_editor",
+    decision = post_message(session, run_variant=MAS, edition_date=edition_date, sender="eic", recipient="section_editor",
                  type="DECISION", now=clock.tick(), llm_call_id=ruling_call,
                  payload={"action": "MEETING", "by": by if contested else "eic", "questions": len(exchanges),
                           "rulings": record, "changes": changes,
                           "why": f"提問 {len(exchanges)} 題，採納 {accepted} 項"})
+    _settle(session, decision)
     log.append(f"編輯會議：提問 {len(exchanges)} 題，答辯 {[x['response'] for x in exchanges]}，"
                f"變動 {changes or '無'}")
     return out
@@ -357,10 +370,11 @@ def arbitrate(session, *, edition_date, story, version, evidence, kind: str, dis
     problems = program_problems(version, evidence) if kind == "checker" else []
     if payload["side"] == "REPORTER" and problems:
         payload |= {"side": other, "program_reason": "；".join(problems) + "，程式結果不能推翻"}
-    post_message(session, run_variant=MAS, edition_date=edition_date, sender="eic",
-                 recipient="fact_checker" if kind == "checker" else "section_editor", type="DECISION",
-                 now=clock.tick(), story_id=story.id, target_version=version.version, correlation_id=corr,
-                 llm_call_id=call, payload=payload)
+    _settle(session, post_message(
+        session, run_variant=MAS, edition_date=edition_date, sender="eic",
+        recipient="fact_checker" if kind == "checker" else "section_editor", type="DECISION",
+        now=clock.tick(), story_id=story.id, target_version=version.version, correlation_id=corr,
+        llm_call_id=call, payload=payload))
     if log is not None:
         log.append(f"仲裁 {story.id}（{kind}）：{payload['side']}（{payload['by']}）")
     return payload["side"]

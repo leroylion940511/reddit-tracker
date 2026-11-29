@@ -5,7 +5,7 @@
 > 2026-11-23 以前的「本次變更」段落已搬到 `docs/archive/`（見文末「更早的紀錄」）；正文引用的舊段落請到那裡找。
 > 下面各段裡的「➡️ 下一步」是當時寫的，現況一律以本節「下一步」為準。
 
-**Last updated:** 2026-11-29 19:15（分支 `feat/mas-discussion`：MAS 深化討論 `MAS_DISCUSSION`，見「本次變更（2026-11-29 晚）」；**還沒併入 main**）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
+**Last updated:** 2026-11-29 19:40（分支 `feat/mas-discussion`：MAS 深化討論 `MAS_DISCUSSION`，Gemini 試跑完成，見「本次變更（2026-11-29 晚）」；**還沒併入 main**）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
 
 ## 線上現況（2026-11-25 19:00 查證）
 
@@ -67,12 +67,19 @@
   - 每回合只跑 1 輪，額度、訊息或截止時間不夠就跳過，原因記在 `edition.stats["discussion_log"]`。
 - ✅ 白名單加 `QUESTION`、`ANSWER` 與分版主編的 `REQUEST_REVISION`。回放頁加標籤、會議 beat、R4 的 `questions`／`answers`／`meetings`／`arbitrations`。
 - ✅ 關閉時請求、訊息與上限都不變：錄音重播、回歸集、desk-v3 測試都原樣過。`test_mas_module_split` 的提示詞計數改成排除新的 `MEETING_`／`DESK_`／`ARBITRATE_` 常數。
-- 測試：新增 `tests/test_mas_discussion.py`（25 個）。全套 686 passed／7 skipped，ruff 通過。
+- 測試：新增 `tests/test_mas_discussion.py`（26 個）與 `tests/test_replay_discussion_fixture.py`（2 個，fixture `tests/fixtures/replay/2026-11-24_mas_discussion.json`）。全套 689 passed／7 skipped，ruff 通過。
 - ✅ Lab 空跑：用 `DAILY_WRITER=fake` 在 `rt-data-1123` 複本跑 11/24 一期，開 `MAS_DISCUSSION`＋`MAS_MORE_INTERACTION`。結果 12 篇、`degraded=[]`，三個回合都有執行，因為假模型不會提問或退稿，所以都沒有實際互動；複本已刪除。`gemini-trial/run_trial.sh` 改成可以用 `WT`、`TRIAL_TAG`、`LLM_DAILY_LIMIT` 覆蓋設定（原檔備份 `run_trial.sh.bak-1129`）。
+- ✅ Gemini 試跑（`gemini-3.8-flash`，11/24 一期，關組比照 production，開組加 `MAS_DISCUSSION`＋`MAS_MORE_INTERACTION`），結果寫在 `docs/eval/mas_discussion_trial.md`：
+  - 呼叫數、成本與時間：呼叫 31 → 44 次，成本 0.040 → 0.058 美元／期（約每月多 0.55 美元），模型時間 2:24 → 3:16，訊息 36 → 50 則，`degraded=[]`。
+  - 稿件品質兩組相同：字數、中文比例，修稿說明外洩與雜訊 HOLD 都是 0。
+  - 編輯會議：總編問了三題，兩題質疑頭版分量、一題指出國際版和科技版重複報黃仁勳。三版都換了稿，黃仁勳相關稿從 3 篇降成 2 篇。
+  - 審稿與仲裁：台灣版主編退一篇，理由是「前執行長」寫錯，但證據原文就是如此。記者引證據反駁，總編仲裁判記者對。
+  - 第一次開組試跑抓到 bug：換稿沿用舊角度，三版審稿都以「角度不符」退稿，平白多 9 次呼叫；另外 DECISION 停在 pending。兩者都已修正並加測試，修正後重跑才是上述結果。
 - ➡️ 下一步：
-  1. 用 Gemini 試跑兩組（關／開），比較品質，寫進 `docs/eval/mas_discussion_trial.md`。需要 `gemini-trial/.env.trial` 的 API key（👤）。
-  2. 志晨決定是否併入 main。
-  3. 線上開啟前，`LLM_DAILY_LIMIT` 要從 60 調到 100，這要改 `.env`（👤）。之後報告要註明開啟日期，以及流程和實驗一～三的差異。
+  1. 👤 志晨決定是否併入 main（fast-forward）。併入不會改變線上行為，因為開關預設關閉。
+  2. 👤 要線上開啟時，`.env` 要改三項：`LLM_DAILY_LIMIT=100`、`MAS_DISCUSSION=true`、`MAS_MORE_INTERACTION=true`，再 `newsroom-reload`（選在每刻鐘第 10–13 分）。開啟後觀察幾期：主編是否被問就換稿、總編會不會駁回。
+  3. 報告 `docs/report.md`：開啟後註明開啟日期，以及流程和實驗一～三的差異。
+  4. Lab 兩份試跑 DB（各約 690 MB）看完回放可以刪。
 
 ## 本次變更（2026-11-29 早 — 拆 `orchestrator.py` 第 5 段 `review.py`＋`trace.py`，佇列第 15 項 P3-3 完成，`claude-auto`，自動開發）
 

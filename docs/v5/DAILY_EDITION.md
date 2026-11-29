@@ -772,7 +772,7 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
    - 回 `{"response": KEEP|REANGLE|SWAP|WITHDRAW, "new_angle", "swap_in", "why"}`。
    - 護欄（`guard_answer`）：不合規則一律當 KEEP，並記 `program_reason`。
      - REANGLE 要有新角度（截 40 字）。
-     - SWAP 只能換同版 bench 的稿。
+     - SWAP 只能換同版 bench 的稿，`new_angle`（截 40 字）是換入稿的角度。
      - WITHDRAW 不能讓該版少於 `max(1, MAS_SECTION_MIN)` 篇。
    - 發 `section_editor → eic ANSWER`。
 4. 有非 KEEP 的答辯才請總編裁定（`EIC_SYSTEM + MEETING_RULING_SUFFIX`、`MEETING_RULING_SCHEMA`）
@@ -782,8 +782,8 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
 5. 套用 ACCEPT：
    - REANGLE：改 `Pitch.angle`。
    - WITHDRAW：移出 pitches。
-   - SWAP：換成新的 `Pitch`。換入的稿是 report 而且沒有注入標記，才沿用原本的 priority，否則改成 section。另外補發一則 `section_editor → eic PITCH`，payload 加 `reason="編輯會議換入（換下 N）"`、`meeting=true`、`replaces`。
-   - 最後發 `eic → section_editor DECISION`，payload 是 `{action: "MEETING", by: eic|program, questions, rulings: [{story_id, response, verdict, why, new_angle?, swap_in?}], changes: [str], why}`。
+   - SWAP：換成新的 `Pitch`，角度用答辯的 `new_angle`，沒給就用換入稿的 S1 標題，不沿用被換下那篇的角度（2026-11-29 試跑修正）。換入的稿是 report 而且沒有注入標記，才沿用原本的 priority，否則改成 section。另外補發一則 `section_editor → eic PITCH`，payload 加 `reason="編輯會議換入（換下 N）"`、`meeting=true`、`replaces`。
+   - 最後發 `eic → section_editor DECISION`，發出即標 handled，payload 是 `{action: "MEETING", by: eic|program, questions, rulings: [{story_id, response, verdict, why, new_angle?, swap_in?}], changes: [str], why}`。
    - 全期篇數不會增加。被換下或撤下的稿不寫稿，它的 PITCH 留在紀錄裡。
 
 ### D2 分版主編審稿（訊息 `section_editor → reporter REQUEST_REVISION`，correlation `DE-YYYYMMDD-NNN`）
@@ -805,7 +805,7 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
 ### D3 總編仲裁（訊息 `eic → fact_checker|section_editor DECISION action=ARBITRATE`）
 
 - 系統提示詞是 `arbitrate_system(kind)`，總編仲裁用獨立的系統提示詞（不用 `EIC_SYSTEM`，因為它限定總編只決定版位）。schema 是 `arbitrate_schema(kind)`，回 `{side: CHECKER|EDITOR|REPORTER, why}`。user 是 `{dispute, rebut, story: {headline, deck, body}, evidence: 證據塊}`。
-- 結果記在 payload：`{action: "ARBITRATE", dispute: kind, side, by: eic|program, why, program_reason?}`。總編回應無效時，判給提出異議的一方，`by=program`。
+- 結果記在 payload（DECISION 發出即標 handled）：`{action: "ARBITRATE", dispute: kind, side, by: eic|program, why, program_reason?}`。總編回應無效時，判給提出異議的一方，`by=program`。
 - 程式護欄（只限 kind=checker）：`program_problems(version, evidence)` 有問題時，總編不能判 REPORTER，一律改成 CHECKER 並寫 `program_reason`。問題有兩種：數字在證據裡找不到，或稿件 `source_ids` 仍引用已刪除的來源。
 - T2 的接法（`review._checker_llm`，只在開關打開而且這次判斷是記者反駁後的重判）：
   - 查核員接受反駁（不是 CHALLENGE）：補發 `system → reporter RELEASE`（`"查核員接受記者反駁，放行"`）。關閉時照舊不發，所以舊的「協商串沒有結局」只有關閉時才會出現。
