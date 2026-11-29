@@ -148,6 +148,11 @@ class Settings(BaseSettings):
     mas_edition_max: int = 18
     # desk-v3 C：agent 之間多一點互動（申訴、版面異議回應、退稿修改）。預設關閉＝不發新訊息、不多呼叫。
     mas_more_interaction: bool = False
+    # 2026-11-29 MAS 深化討論（daily/mas/discussion.py）：編輯會議質詢選題、分版主編審稿退稿、總編仲裁爭議。
+    # 預設關閉＝不呼叫新提示詞、不發新訊息、每期訊息上限照舊 80（request_hash 不變）。
+    # 開啟時每期訊息上限改用 MAS_MAX_MESSAGES。
+    mas_discussion: bool = False
+    mas_max_messages: int = 120
     # desk-v3 D2：抓文章全文存進 item_fulltext（collection/fulltext.py）。預設關閉，也還沒接排程。
     fulltext_enabled: bool = False
     fulltext_domain_interval_seconds: float = 5.0

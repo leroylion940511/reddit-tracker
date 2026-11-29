@@ -60,7 +60,7 @@ flowchart TD
 | 版面編輯 `layout_editor` | 檢查頭版容量（6 個位置）、重複與版別平衡；主稿過長要求縮稿 | `PAGE_OBJECTION`、`REQUEST_REVISION` | `read_capacity`、`read_page_plan` |
 | 總編 `eic` | 只決定版位，不改稿、不能解除 HOLD | `DECISION`、`REQUEST_REVISION` | `read_pitches`、`write_page_plan` |
 
-另有 `system`（程式）與 `human`（真人）可發 `HOLD`／`RELEASE`；`MAS_MORE_INTERACTION` 開啟時分版主編還可發一次 `APPEAL`（預設關閉）。每則異議串有 `correlation_id`；同一串已來回 2 次 `CHALLENGE` 後，第 3 次會轉成 `system` 的 `HOLD`。每期每組超過 80 則訊息後，新訊息標 `expired`。
+另有 `system`（程式）與 `human`（真人）可發 `HOLD`／`RELEASE`；`MAS_MORE_INTERACTION` 開啟時分版主編還可發一次 `APPEAL`（預設關閉）；`MAS_DISCUSSION` 開啟時總編可發 `QUESTION`、分版主編可發 `ANSWER` 與 `REQUEST_REVISION`（預設關閉）。每則異議串有 `correlation_id`；同一串已來回 2 次 `CHALLENGE` 後，第 3 次會轉成 `system` 的 `HOLD`。每期每組超過 80 則訊息（`MAS_DISCUSSION` 開啟時改用 `MAS_MAX_MESSAGES`）後，新訊息標 `expired`。
 
 **三個情境（老師手冊第 7 章）：**
 
@@ -155,6 +155,8 @@ uv run python -m reddit_tracker.web
 | `MAS_OPEN_LAYOUT` | `false` | desk-v3：各版篇數由分版主編決定，護欄是下面三個數字 |
 | `MAS_SECTION_MIN`／`MAS_SECTION_MAX`／`MAS_EDITION_MAX` | `1`／`8`／`18` | 每版至少／至多幾篇、全期正式稿上限；只在 `MAS_OPEN_LAYOUT` 開啟時有作用 |
 | `MAS_MORE_INTERACTION` | `false` | desk-v3：刪稿申訴、版面異議由總編裁決、總編退稿 |
+| `MAS_DISCUSSION` | `false` | MAS 深化討論：編輯會議質詢選題、分版主編審稿退稿、總編仲裁爭議（`daily/mas/discussion.py`） |
+| `MAS_MAX_MESSAGES` | `120` | `MAS_DISCUSSION` 開啟時的每期訊息上限（關閉時固定 80） |
 | `MAS_REPORTER_FULLTEXT` | `false` | desk-v3：記者與查核員的證據用 `item_fulltext` 全文（有才用，只讀表） |
 | `MAS_REPORTER_FULLTEXT_CHARS` | `2000` | 每篇全文進提示的字數上限 |
 | `FULLTEXT_ENABLED` | `false` | 允許 `collection/fulltext.py` 抓全文寫 `item_fulltext`；**沒有接排程** |

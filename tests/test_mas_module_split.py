@@ -2,7 +2,9 @@
 
 from reddit_tracker.daily.mas import orchestrator, prompts
 
-PROMPT_NAMES = [n for n in vars(prompts) if n.isupper()]
+# MAS_DISCUSSION（2026-11-29）的提示詞只給 discussion.py 用，不經 orchestrator 重新匯出
+DISCUSSION_PREFIXES = ("MEETING_", "DESK_", "ARBITRATE_")
+PROMPT_NAMES = [n for n in vars(prompts) if n.isupper() and not n.startswith(DISCUSSION_PREFIXES)]
 
 
 def test_prompts_module_has_all_role_prompts():

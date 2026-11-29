@@ -112,6 +112,7 @@ from .review import (  # noqa: F401  重新匯出，舊名稱相容
     review_one,
 )
 from .trace import format_trace  # noqa: F401  重新匯出，舊名稱相容
+from . import discussion
 from .front import (  # noqa: F401  重新匯出，舊名稱相容
     LEAD_MAX_CHARS,
     _conflicts,
@@ -151,6 +152,8 @@ class MasResult:
     layout_log: list[str] = field(default_factory=list)
     # MAS_NOISE_CHECK：因模型雜訊被 HOLD 的稿（story_id → 命中的欄位與片段）
     noise_log: dict[int, dict[str, list[str]]] = field(default_factory=dict)
+    # MAS_DISCUSSION：編輯會議、分版主編審稿、仲裁的經過與跳過原因（discussion.py）
+    discussion_log: list[str] = field(default_factory=list)
 
 
 def registry_domains(registry) -> frozenset[str]:
@@ -401,6 +404,11 @@ def run_mas(
             pitches = _trim_edition(session, edition_date=edition_date, pitches=pitches, stories=stories,
                                     evidence_of=evidence_of, reasons=pitch_reasons, client=client, clock=clock,
                                     result=result)
+        discussing = automatic and discussion.enabled()
+        if discussing:
+            pitches = discussion.editorial_meeting(session, edition_date=edition_date, pitches=pitches,
+                                                   evidence_of=evidence_of, reasons=pitch_reasons, client=client,
+                                                   clock=clock, result=result)
         hold_ids: set[int] = set()
         for pitch in pitches:
             story = session.get(Story, pitch.story_id)
@@ -415,6 +423,10 @@ def run_mas(
                 )
             if version is not None and version.status == "hold":
                 hold_ids.add(story.id)
+        if discussing:
+            discussion.desk_review(session, edition_date=edition_date, pitches=pitches, client=client, clock=clock,
+                                   hold_ids=hold_ids, evidence_of=evidence_of, result=result,
+                                   day_context=checker_context)
         safe_pitches = [p for p in pitches if p.story_id not in hold_ids]
         if automatic:
             plan = add_page_plan(session, edition_date=edition_date, run_variant=MAS,

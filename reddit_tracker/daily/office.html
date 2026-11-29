@@ -780,8 +780,8 @@ function renderStories() {
 }
 const LANES = DATA.lanes || {lanes: [], events: []};
 const LANE_COLOR = {PITCH:'#2d4263', CHALLENGE:'#c26a00', NONE:'#a39a8a', REQUEST_REVISION:'#6b3487', PAGE_OBJECTION:'#6b3487', APPEAL:'#6b3487',
-  REVISION_DONE:'#1d5fa0', RELEASE:'#1f7a3a', HOLD:'#b3261e', DECISION:'#8a1c1c', REBUT:'#c26a00'};
-const LANE_LEGEND = [['PITCH','提案'], ['CHALLENGE','異議'], ['NONE','看過沒問題'], ['REQUEST_REVISION','要求修稿／版面異議'], ['REVISION_DONE','修稿完成'], ['RELEASE','放行'], ['HOLD','暫扣'], ['DECISION','總編決定']];
+  QUESTION:'#0f6b6b', ANSWER:'#0f6b6b', REVISION_DONE:'#1d5fa0', RELEASE:'#1f7a3a', HOLD:'#b3261e', DECISION:'#8a1c1c', REBUT:'#c26a00'};
+const LANE_LEGEND = [['PITCH','提案'], ['CHALLENGE','異議'], ['NONE','看過沒問題'], ['REQUEST_REVISION','要求修稿／版面異議'], ['REVISION_DONE','修稿完成'], ['RELEASE','放行'], ['HOLD','暫扣'], ['DECISION','總編決定'], ['QUESTION','會議提問／答辯']];
 const laneEls = [];
 function buildLanes() {
   const box = $('lanes'), NS = 'http://www.w3.org/2000/svg', lanes = LANES.lanes, events = LANES.events;
@@ -829,6 +829,7 @@ function cardMarkdown() {
     `- 角色之間的訊息 ${c.messages} 則（被程式拒絕 ${c.rejected}）；協商歷時 ${mmss(c.span_secs)}`,
     `- 異議 ${c.challenges} 次（${c.challenged_stories} 篇）；看過沒問題 ${c.checks_ok} 次；要求修稿 ${c.requests}、版面異議 ${c.page_objections}`,
     `- 改稿 ${c.revisions} 次（${c.revised_stories} 篇，改完放行 ${c.revised_released} 篇）；HOLD ${c.holds} 次（最後暫扣 ${c.held_stories} 篇）`,
+    ...(c.questions || c.meetings || c.arbitrations ? [`- 編輯會議提問 ${c.questions || 0}、答辯 ${c.answers || 0}、裁定 ${c.meetings || 0}；總編仲裁 ${c.arbitrations || 0} 次`] : []),
     `- 模型呼叫 ${c.llm_calls} 次（失敗 ${c.llm_failed}），合計 ${c.llm_secs} 秒`, '',
     `| 發送＼接收 | ${cols.map((l) => l.short).join(' | ')}${none ? ' | （無）' : ''} |`, `| --- |${' ---: |'.repeat(cols.length + (none ? 1 : 0))}`];
   for (const l of L) if (M[l.id]) lines.push(`| ${l.label} | ${cols.map((t) => M[l.id][t.id] || 0).join(' | ')}${none ? ' | ' + (M[l.id][''] || 0) : ''} |`);
@@ -848,6 +849,8 @@ function buildCard() {
   kpi(c.requests + c.page_objections, `要求修稿 ${c.requests}／版面異議 ${c.page_objections}`);
   kpi(`${c.revised_released}/${c.revised_stories}`, `篇改稿後放行（改 ${c.revisions} 次）`, 'ok');
   kpi(c.holds, `次 HOLD（暫扣 ${c.held_stories} 篇）`, c.holds ? 'bad' : '');
+  if (c.questions || c.meetings) kpi(c.questions || 0, `則編輯會議提問（答辯 ${c.answers || 0}）`);
+  if (c.arbitrations) kpi(c.arbitrations, '次總編仲裁');
   kpi(c.llm_calls, `次模型呼叫，${Math.round(c.llm_secs)} 秒${c.llm_failed ? `（失敗 ${c.llm_failed}）` : ''}`);
   box.appendChild(kpis);
   box.appendChild(el('h4', null, '誰對誰發幾則（列＝發送，欄＝接收）'));

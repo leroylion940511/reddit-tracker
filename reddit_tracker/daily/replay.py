@@ -38,9 +38,12 @@ TYPE_LABELS = {
     "PITCH": "提案", "CHALLENGE": "異議", "REQUEST_REVISION": "要求修稿", "REVISION_DONE": "修稿完成",
     "REBUT": "反駁", "HOLD": "暫緩 HOLD", "RELEASE": "放行", "PAGE_OBJECTION": "版面異議", "DECISION": "總編決定",
     "APPEAL": "申訴",  # desk-v3 C1
+    "QUESTION": "提問", "ANSWER": "答辯",  # MAS_DISCUSSION 編輯會議
 }
 # desk-v3：TRIM／APPEAL_RULING 是選稿階段的決定，其餘 DECISION 是版面協商
-PITCH_DECISIONS = ("TRIM", "APPEAL_RULING")
+PITCH_DECISIONS = ("TRIM", "APPEAL_RULING", "MEETING")  # MEETING：MAS_DISCUSSION 編輯會議裁定
+ARBITRATE_SIDE = {"CHECKER": "查核員", "EDITOR": "分版主編", "REPORTER": "記者"}
+MEETING_RESPONSE = {"KEEP": "堅持原提案", "REANGLE": "改角度", "SWAP": "換稿", "WITHDRAW": "撤稿"}
 TRIM_BY = {"eic": "總編", "program": "程式依分數", "mixed": "總編＋程式依分數補"}
 PHASES = [
     ("collect", "收集"), ("cluster", "聚合／快照"), ("pipeline", "流水線 P"), ("pitch", "提案"),
@@ -188,7 +191,19 @@ def _message_text(message: AgentMessage, titles: dict[int, str]) -> str:
         return f"版面意見：{detail}"
     if kind == "APPEAL":
         return f"申訴《{titles.get(message.story_id, f'story {message.story_id}')}》：{payload.get('why', '')}"
-    if kind == "DECISION" and payload.get("action") in ("TRIM", "APPEAL_RULING", "PAGE_RULING"):
+    if kind == "QUESTION":
+        return f"會議提問《{titles.get(message.story_id, f'story {message.story_id}')}》：{payload.get('question', '')}"
+    if kind == "ANSWER":
+        response = payload.get("response")
+        extra = ""
+        if response == "REANGLE":
+            extra = f"，新角度：{payload.get('new_angle', '')}"
+        elif response == "SWAP":
+            swap = payload.get("swap_in")
+            extra = f"，換成《{titles.get(swap, f'story {swap}')}》"
+        return f"{MEETING_RESPONSE.get(response, response)}{extra}。{payload.get('why', '')}"
+    if kind == "DECISION" and payload.get("action") in ("TRIM", "APPEAL_RULING", "PAGE_RULING", "MEETING",
+                                                        "ARBITRATE"):
         return _desk_decision_text(payload, titles)
     if kind == "DECISION":
         if payload.get("error"):
@@ -208,6 +223,23 @@ def _desk_decision_text(payload: dict, titles: dict[int, str]) -> str:
 
     action, why = payload.get("action"), payload.get("why") or ""
     reason = f"（程式：{payload['program_reason']}）" if payload.get("program_reason") else ""
+    if action == "MEETING":
+        parts = []
+        for r in payload.get("rulings") or []:
+            response, sid = r.get("response"), r.get("story_id")
+            if response == "SWAP":
+                what = f"《{name(sid)}》換成《{name(r.get('swap_in'))}》"
+            elif response == "REANGLE":
+                what = f"《{name(sid)}》改角度「{r.get('new_angle', '')}」"
+            elif response == "WITHDRAW":
+                what = f"撤下《{name(sid)}》"
+            else:
+                what = f"《{name(sid)}》維持"
+            verdict = {"ACCEPT": "同意", "OVERRULE": "駁回"}.get(r.get("verdict"), "")
+            parts.append(what + (f"：{verdict}" if verdict else "") + (f"（{r['why']}）" if r.get("why") else ""))
+        return f"編輯會議裁定（{why}）：" + ("；".join(parts) if parts else "提案全數通過")
+    if action == "ARBITRATE":
+        return f"總編仲裁：採{ARBITRATE_SIDE.get(payload.get('side'), payload.get('side'))}說法。{why}{reason}"
     if action == "TRIM":
         who = TRIM_BY.get(payload.get("by"), payload.get("by") or "")
         return f"全期上限 {payload.get('edition_max', '?')} 篇，{payload.get('before', '?')} 篇刪到 {payload.get('after', '?')} 篇（{who}決定）"
@@ -369,6 +401,8 @@ def build_card(beats: list[dict], lanes: dict, threads: dict[str, dict]) -> dict
         if key == "CHALLENGE":
             key = "CHALLENGE" if event.get("objection") else "CHALLENGE_NONE"
         kinds[key] += count
+        if key == "DECISION" and detail.get("action") in ("MEETING", "ARBITRATE"):
+            kinds[detail["action"]] += 1
     roles: dict[str, dict] = {}
     for lane in lanes["lanes"]:
         calls = [e for e in lanes["events"] if e["kind"] == "llm" and e["actor"] == lane["id"]]
@@ -389,6 +423,9 @@ def build_card(beats: list[dict], lanes: dict, threads: dict[str, dict]) -> dict
             "page_objections": kinds.get("PAGE_OBJECTION", 0), "revisions": kinds.get("REVISION_DONE", 0),
             "rebuts": kinds.get("REBUT", 0), "releases": kinds.get("RELEASE", 0), "holds": kinds.get("HOLD", 0),
             "decisions": kinds.get("DECISION", 0),
+            # MAS_DISCUSSION：會議提問／答辯、會議裁定、總編仲裁
+            "questions": kinds.get("QUESTION", 0), "answers": kinds.get("ANSWER", 0),
+            "meetings": kinds.get("MEETING", 0), "arbitrations": kinds.get("ARBITRATE", 0),
             "stories": len(threads), "challenged_stories": sum(1 for t in threads.values() if t["challenges"]),
             "revised_stories": len(revised),
             "revised_released": sum(1 for t in revised if t["outcome"] == "RELEASE"),
@@ -645,6 +682,7 @@ def build_replay(session: Session, edition_date: date, run_variant: str = "mas")
             group["detail"]["pitches"].append({
                 "story_id": message.story_id, "title": name_of(message.story_id), "angle": payload.get("angle", ""),
                 "priority": payload.get("priority", "section"), "message_id": message.id,
+                **({"meeting": True, "replaces": payload.get("replaces")} if payload.get("meeting") else {}),
             })
             items = group["detail"]["pitches"]
             front = [p for p in items if p["priority"] == "front"]
@@ -699,14 +737,22 @@ def build_replay(session: Session, edition_date: date, run_variant: str = "mas")
                 beat["state"] = version_state(new)
                 beat["detail"]["diff"] = _clip(diff_of(new), 2000)
             beat["paper"] = {"label": f"v{payload.get('new_version', '')}", "to": target}
+        elif message.type == "REQUEST_REVISION" and message.sender_role == "section_editor":
+            beat["walk"] = True  # MAS_DISCUSSION 分版主編審稿：排頭版之前，算寫稿階段
         elif message.type in ("PAGE_OBJECTION", "REQUEST_REVISION"):
             beat["phase"] = "layout"
             beat["walk"] = message.type == "PAGE_OBJECTION"
+        elif message.type in ("QUESTION", "ANSWER"):
+            beat["phase"] = "pitch"
+            beat["walk"] = True
         elif message.type == "APPEAL":
             beat["phase"] = "pitch"
             beat["walk"] = True
         elif message.type == "DECISION":
-            beat["phase"] = "pitch" if payload.get("action") in PITCH_DECISIONS else "layout"
+            action = payload.get("action")
+            beat["phase"] = "pitch" if action in PITCH_DECISIONS else ("write" if action == "ARBITRATE" else "layout")
+            if action:
+                beat["detail"]["action"] = action
             beat["detail"]["reasons"] = [
                 {"title": name_of(r.get("story_id")), "why": r.get("why", "")} for r in payload.get("reasons") or []]
             beat["detail"]["dropped"] = [

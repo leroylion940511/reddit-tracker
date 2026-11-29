@@ -524,6 +524,7 @@ def _finish_mas(
         "degraded": list(result.degraded),
         "injection_log": list(result.injection_log),
         **({"noise_hold": {str(k): v for k, v in result.noise_log.items()}} if result.noise_log else {}),
+        **({"discussion_log": list(result.discussion_log)} if result.discussion_log else {}),
         "llm_requests": session.scalar(select(func.count()).select_from(LLMRecord).where(
             LLMRecord.edition_date == edition_date, LLMRecord.run_variant == MAS,
             LLMRecord.provider.in_(("codex", "gemini")))),

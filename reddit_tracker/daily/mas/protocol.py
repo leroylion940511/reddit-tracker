@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from ...config import get_settings
 from ...models import AgentMessage
 from ..store import hold_story, latest_version
 
@@ -37,6 +38,10 @@ ALLOWED = frozenset({
     ("eic", "DECISION"),
     # desk-v3 C1（MAS_MORE_INTERACTION）：分版主編對總編刪稿申訴一次
     ("section_editor", "APPEAL"),
+    # MAS_DISCUSSION：編輯會議（總編質詢、分版主編答辯）與分版主編審稿退稿
+    ("eic", "QUESTION"),
+    ("section_editor", "ANSWER"),
+    ("section_editor", "REQUEST_REVISION"),
 })
 
 TOOLS = {
@@ -57,6 +62,20 @@ def call_tool(role: str, name: str, fn, *args, **kwargs):
     if name not in TOOLS.get(role, frozenset()):
         raise ToolDenied(f"{role} 不能使用 {name}")
     return fn(*args, **kwargs)
+
+
+def message_limit() -> int:
+    """一期訊息上限：`MAS_DISCUSSION` 開啟時用 `MAS_MAX_MESSAGES`，關閉時照舊 `MAX_MESSAGES`（80）。"""
+    settings = get_settings()
+    return settings.mas_max_messages if settings.mas_discussion else MAX_MESSAGES
+
+
+def message_count(session: Session, edition_date: date, run_variant: str) -> int:
+    return session.scalar(
+        select(func.count()).select_from(AgentMessage).where(
+            AgentMessage.edition_date == edition_date, AgentMessage.run_variant == run_variant
+        )
+    ) or 0
 
 
 def challenge_count(session: Session, correlation_id: str | None) -> int:
@@ -90,7 +109,7 @@ def post_message(
     """唯一的寫入口。不在白名單裡的訊息仍入表，status=rejected。
 
     同一個 correlation_id 的 CHALLENGE 超過 2 則時，改成 system HOLD（手冊 6.4 第 2 條）。
-    一期超過 80 則 pending 訊息則標 expired，不再處理。
+    一期超過上限（`message_limit()`，平常 80）則 pending 訊息標 expired，不再處理。
     """
     payload = dict(payload or {})
     if status is None:
@@ -98,12 +117,8 @@ def post_message(
     if type == "CHALLENGE" and status == "pending" and challenge_count(session, correlation_id) >= MAX_CHALLENGES:
         payload = {**payload, "reason": "同一個問題已來回 2 輪", "original_type": "CHALLENGE", "original_sender": sender}
         sender, type, status = "system", "HOLD", "pending"
-    total = session.scalar(
-        select(func.count()).select_from(AgentMessage).where(
-            AgentMessage.edition_date == edition_date, AgentMessage.run_variant == run_variant
-        )
-    ) or 0
-    if total >= MAX_MESSAGES and status == "pending":
+    total = message_count(session, edition_date, run_variant)
+    if total >= message_limit() and status == "pending":
         status = "expired"
     row = AgentMessage(
         run_variant=run_variant,
@@ -168,7 +183,8 @@ def correlation_id(kind: str, edition_date: date, story_id: int) -> str:
 
 
 # 編排器處理完就結案的訊息種類。HOLD（等真人）與 CHALLENGE（沒解決的異議）留著 pending。
-SETTLED_TYPES = ("PITCH", "RELEASE", "PAGE_OBJECTION", "REVISION_DONE", "REBUT", "REQUEST_REVISION")
+SETTLED_TYPES = ("PITCH", "RELEASE", "PAGE_OBJECTION", "REVISION_DONE", "REBUT", "REQUEST_REVISION",
+                 "QUESTION", "ANSWER")
 
 
 def settle_messages(session: Session, edition_date: date, run_variant: str) -> int:

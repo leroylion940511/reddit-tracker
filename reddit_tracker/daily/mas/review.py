@@ -328,6 +328,13 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
     if parsed.action != "CHALLENGE":
         version.status = "checked"
         session.flush()
+        if rebut and discussion.enabled():
+            # MAS_DISCUSSION：查核員接受反駁時補一則放行，協商串才有結局（關閉時照舊不發）
+            post_message(
+                session, run_variant=MAS, edition_date=edition_date, sender="system", recipient="reporter",
+                type="RELEASE", now=clock.tick(), story_id=story.id, target_version=version.version,
+                correlation_id=corr, payload={"detail": "查核員接受記者反駁，放行"}, llm_call_id=checker_call,
+            )
         return version
     message = post_message(
         session, run_variant=MAS, edition_date=edition_date, sender="fact_checker", recipient="reporter",
@@ -339,8 +346,25 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
         return latest_version(session, story.id) or version
     if claim_message(session, message.id):
         mark_handled(session, message.id)
+    ruled = None
+    if rebut and discussion.enabled():
+        # MAS_DISCUSSION D3：記者反駁、查核員仍堅持 → 總編仲裁（程式查到的問題不能判記者贏）
+        ruled = discussion.arbitrate(
+            session, edition_date=edition_date, story=story, version=version, evidence=evidence, kind="checker",
+            dispute=dict(message.payload or {}), rebut=rebut, client=client, clock=clock, corr=corr,
+        )
+        if ruled == "REPORTER":
+            version.status = "checked"
+            session.flush()
+            post_message(
+                session, run_variant=MAS, edition_date=edition_date, sender="system", recipient="reporter",
+                type="RELEASE", now=clock.tick(), story_id=story.id, target_version=version.version,
+                correlation_id=corr, payload={"detail": "總編仲裁採記者說法，放行"},
+            )
+            return version
     follow = (
-        f"查核員再 CHALLENGE：{parsed.detail}。要求：{parsed.required_action}。"
+        ("總編仲裁：採查核員意見，必須改稿，不能再反駁。" if ruled == "CHECKER" else "")
+        + f"查核員再 CHALLENGE：{parsed.detail}。要求：{parsed.required_action}。"
         f"請改稿，action 填 REVISE。\n\n{orch._evidence_block(evidence)}"
     )
     text = orch._ask(
@@ -349,6 +373,13 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
     )
     reporter_call = last_record_id()
     draft = _parse(text, _Draft)
+    if ruled == "CHECKER" and (draft is None or draft.action == "REBUT" or not draft.body):
+        post_message(
+            session, run_variant=MAS, edition_date=edition_date, sender="system", recipient="human", type="HOLD",
+            now=clock.tick(), story_id=story.id, correlation_id=corr,
+            payload={"detail": "總編仲裁要求改稿，記者沒有可用的修改，HOLD"},
+        )
+        return latest_version(session, story.id) or version
     if draft is not None and draft.action == "REBUT":
         post_message(
             session, run_variant=MAS, edition_date=edition_date, sender="reporter", recipient="fact_checker",
@@ -379,4 +410,5 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
 
 
 # orchestrator 在檔頭 import 本模組；放在最後，兩邊誰先被 import 都能載入（呼叫時才查 orch.X）。
+from . import discussion  # noqa: E402
 from . import orchestrator as orch  # noqa: E402
