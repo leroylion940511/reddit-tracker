@@ -61,7 +61,7 @@
 - 12/01 頭版 128773（金正恩訪中）改稿後重驗仍不過（`STILL_BAD`），發行時只出標題、標「暫扣」。這是 `DAILY_WITHHOLD_CHALLENGED=true`（11/26 起）的正常行為，不是全文外洩；本檔「已知護欄缺口 (1)」那行已過時。
 - 被點名的「11」出自「11 月深圳中俄美峰會」，來源英文寫 November，是 V1 數字核對的日期誤報，內容其實正確。
 - 新增 `scripts/compare_number_check.py`：唯讀比對 V1／V2 在所有 MAS 稿件版本上的點名。12/01 備份：444 版，V1 點名 28、V2 9；V2 不再點名的 20 版全是日期時間片段或 m／mn 單位（證據都找得到），新增點名 0；線上 25 則數字異議重建後 25/25 重現。紀錄 `docs/eval/number_check_v2_validation.md`；報告 3.5 第 3 點與限制同步更正。
-- ➡️ 待志晨同意後在 production `.env` 加 `NUMBER_CHECK_V2=true` 並 reload，從下一期生效。
+- ✅ 志晨同意後 production `.env` 加 `NUMBER_CHECK_V2=true`（原檔 `rt-backup/env.bak-1201`），11:55 `newsroom-reload`：五個 job 註冊、無錯誤、scheduler 1 個。**12/02 06:00 那期起生效**；報告限制段已註明。12/02 要看數字異議是否只剩真的找不到出處的數字。
 
 ## 本次變更（2026-11-29 晚 — MAS 深化討論 `MAS_DISCUSSION`，分支 `feat/mas-discussion`，志晨要求）
 
