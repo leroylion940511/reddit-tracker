@@ -348,7 +348,7 @@ uv run python -m reddit_tracker.daily blind-export --dates YYYY-MM-DD --out DIR
 | `collect` | `source_fetch_runs`，準備前 24 小時、每 4 小時一格；`rsshub` 來源歸 `wire`、其餘歸 `researcher` | `print`（傳真機吐紙）／`browse`（資料員上網） |
 | `cluster`、`snapshot` | `daily_editions.stats`、`daily_snapshots` | `sort`、`stamp` |
 | `llm` | `llm_records` 每次嘗試一步（含失敗）；P 組的呼叫 `actor=pipeline` | `think`（思考氣泡→結果） |
-| `message` | `agent_messages`；同一版的 PITCH 併成一步；程式對稿件發的 RELEASE／HOLD `actor=checktool` | `say`／`stamp` |
+| `message` | `agent_messages`；同一版的 PITCH 併成一步；程式對稿件發的 RELEASE／HOLD `actor=checktool`；`section_editor` 的版別先看 payload 的 `section`，沒有就用這篇稿在 PITCH／QUESTION 裡的版別（MAS_DISCUSSION 的 ANSWER、審稿回覆與仲裁不記 section），都沒有才當台灣版 | `say`／`stamp` |
 | `plan` | `page_plans` 每一版 | `board`（看板換版） |
 | `version` | P 組的 `story_versions`（P 沒有訊息） | `stamp` |
 | `approve` | `story_versions.approved_by/approved_at`，同一人同一分鐘併成一步；晚於發行標 `late` | `stamp` |

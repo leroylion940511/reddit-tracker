@@ -660,6 +660,13 @@ def build_replay(session: Session, edition_date: date, run_variant: str = "mas")
     hold_now: set[int] = set()
     pitch_groups: dict[str, dict] = {}
     by_id = {m.id: m for m in messages}
+    # 稿件屬於哪一版：取自 PITCH／QUESTION 的 payload。MAS_DISCUSSION 的答辯、分版審稿的回覆與仲裁
+    # 只記 section_editor、payload 沒有 section，要靠這張表找回是哪一版，不然會被當成台灣版。
+    story_section: dict[int, str] = {}
+    for m in messages:
+        section = m.payload.get("section") if isinstance(m.payload, dict) else None
+        if m.story_id is not None and m.type in ("PITCH", "QUESTION") and section in ("taiwan", "world", "tech"):
+            story_section.setdefault(m.story_id, section)
     for message in messages:
         payload = message.payload if isinstance(message.payload, dict) else {}
         if recorded or message.sender_role == "human":
@@ -690,8 +697,9 @@ def build_replay(session: Session, edition_date: date, run_variant: str = "mas")
             group["say"] = (f"我這版今天做 {len(items)} 篇，{len(front)} 篇想上頭版。"
                             f"首推《{_short(lead['title'], 26)}》：{_short(lead['angle'], 60)}")
             continue
-        actor = _actor_of(message.sender_role, payload.get("section"))
-        target = _actor_of(message.recipient_role, payload.get("section"))
+        section = payload.get("section") or story_section.get(message.story_id)
+        actor = _actor_of(message.sender_role, section)
+        target = _actor_of(message.recipient_role, section)
         if message.type == "DECISION" and payload.get("action") == "APPEAL_RULING":
             appeal = by_id.get(payload.get("appeal_message_id"))
             if appeal is not None and isinstance(appeal.payload, dict):

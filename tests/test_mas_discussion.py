@@ -451,6 +451,9 @@ def test_replay_shows_meeting_desk_review_and_arbitration(session, discuss_on):
     assert question["type_label"] == "提問" and question["phase"] == "pitch" and "這篇夠強嗎" in question["say"]
     [answer] = beats["ANSWER"]
     assert answer["say"].startswith("換稿，換成《") and answer["phase"] == "pitch"
+    # ANSWER 的 payload 沒有 section：版別要從提問的稿件找回來，不能預設成台灣版
+    assert question["to"] == "section_world" and answer["actor"] == "section_world"
+    assert answer["title"].startswith("國際版主編 → 總編輯")
     meeting = [b for b in beats["DECISION"] if b["detail"].get("action") == "MEETING"]
     assert len(meeting) == 1 and meeting[0]["phase"] == "pitch" and meeting[0]["say"].startswith("編輯會議裁定（提問 1 題，採納 1 項）：《")
     assert meeting[0]["say"].endswith("：同意（同意換稿）")
@@ -459,6 +462,11 @@ def test_replay_shows_meeting_desk_review_and_arbitration(session, discuss_on):
     assert arbitrations[0]["say"].startswith("總編仲裁：採記者說法")
     desk = [b for b in beats["REQUEST_REVISION"] if b["actor"].startswith("section_")]
     assert len(desk) == 3 and all(b["phase"] == "write" for b in desk)
+    assert {b["actor"] for b in desk} == {"section_taiwan", "section_world", "section_tech"}
+    for request in desk:  # 記者反駁、總編仲裁都要指回退稿的那一版
+        rebut = next(b for b in beats["REBUT"] if b["story_id"] == request["story_id"])
+        ruling = next(b for b in arbitrations if b["story_id"] == request["story_id"])
+        assert rebut["to"] == request["actor"] and ruling["to"] == request["actor"]
     world = next(b for b in data["beats"] if b.get("type") == "PITCH" and "國際" in b["title"])
     assert [p for p in world["detail"]["pitches"] if p.get("meeting")]
     counts = data["card"]["counts"]
