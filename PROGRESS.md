@@ -5,7 +5,7 @@
 > 2026-11-23 以前的「本次變更」段落已搬到 `docs/archive/`（見文末「更早的紀錄」）；正文引用的舊段落請到那裡找。
 > 下面各段裡的「➡️ 下一步」是當時寫的，現況一律以本節「下一步」為準。
 
-**Last updated:** 2026-11-29 19:50（MAS 深化討論 `MAS_DISCUSSION` 併入 main 並在 production 開啟，11/30 06:00 是第一期，見「本次變更（2026-11-29 晚）」）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
+**Last updated:** 2026-12-03 19:00（回放頁版別顯示修正＋demo 影片 v2，見「本次變更（2026-12-03 — …）」）。前次：2026-11-29 19:50（MAS 深化討論 `MAS_DISCUSSION` 併入 main 並在 production 開啟，11/30 06:00 是第一期，見「本次變更（2026-11-29 晚）」）。前次：2026-11-29 07:20（`claude-auto`：佇列第 15 項 P3-3 第 5 段 `review.py`＋`trace.py`，P3-3 完成，見「本次變更（2026-11-29 早）」）。前次：2026-11-28 21:10（撰稿改 Gemini 3.8 Flash，見「本次變更（2026-11-28 夜）」）。前次：2026-11-28 07:12（`claude-auto`：佇列第 15 項 P3-3 第 2 段 `checks.py`，見「本次變更（2026-11-28 早）」）。前次：2026-11-27 13:20（佇列第 14 項 P3-1）。更早的更新紀錄見 git log 與 `docs/archive/`。
 
 ## 線上現況（2026-11-25 19:00 查證）
 
@@ -55,6 +55,12 @@
 - 開發回放頁用 `tests/fixtures/replay/2026-11-19_mas.json`（11/19 M 組真實 `build_replay` 輸出，2026-11-23 從 production DB 唯讀匯出；有 recorded 時間、3 次 CHALLENGE、改稿請求、版面異議），不必碰 DB。
 - 回放頁只讀、不能改稿；不改 `request_hash`、提示詞、線上撰稿流程，所以不影響實驗數字。動到 `reddit_tracker/daily/replay.py`／`office.html` 會被 web 載入，但 newsroom 排程不載入 web，**不需要重載 newsroom**（web 是手動起的 FastAPI）。
 - 視覺檢查：自動開發 session 沒有瀏覽器可用（production checkout 不能放 `launch.json`），改用 fixture 寫測試；畫面由互動 session 截圖確認。
+
+## 本次變更（2026-12-03 — 回放頁版別顯示修正，demo 影片 v2，互動 session）
+
+- ✅ **回放頁版別顯示 bug**（分支 `fix/replay-desk-labels`，worktree `~/Documents/Developer/Lab/rt-wt-replay`）：`MAS_DISCUSSION` 的 ANSWER、記者對分版主編的 REBUT／REVISION_DONE、編輯爭議的 ARBITRATE 在 DB 只記 `section_editor`、payload 沒有 `section`，`replay.py::_actor_of` 一律當成台灣版，12/03 的科技版、國際版答辯都顯示成「台灣版主編」。改成先看 payload，沒有就用這篇稿在 PITCH／QUESTION 裡的版別。只動顯示，不改提示詞、`request_hash`、線上流程；舊期數重開回放頁就會是對的。以 12/03 備份（`rt-backup/…-2026-12-03.db`，`immutable=1` 唯讀）重建 12/02、12/03 回放，答辯都指回正確的版。測試：`test_replay_shows_meeting_desk_review_and_arbitration` 加答辯與審稿回覆的版別斷言（拿掉修正會失敗）；全套 689 passed／7 skipped、ruff 通過。介面註記在 `docs/v5/DAILY_EDITION.md` 的 `message` beat。newsroom 不載入 web，不需要 reload。
+- ✅ **demo 影片 v2**（專案外 `~/Documents/Developer/Project/ai-daily-demo-video`，`out/ai-daily-demo-v2.mp4`，114 s；分鏡 `STORYBOARD_v2.md`）：案例換成 12/03，新增編輯會議、反駁與證據（頭版巴菲特稿：主編退回離題 v1、記者引 S4／S6 反駁總編）、數字核對 V2（12/02「40」＋444 版驗證）三段，發行段補 Gemini。v1 影片保留。
+- ℹ️ 觀察（沒有改程式）：12/03 文稿編輯以「虛構」要求刪掉 Megaspeed 稿末段（黃仁勳辭職後復職），但那句在來源 S2（央廣）原文裡；記者沒反駁就刪了。11/30 那期也有文稿編輯把「去年底」誤判。模型記憶落後於 2026 年事件，文稿編輯的事實類異議可能誤刪正確內容；若要處理，方向是讓文稿編輯的事實異議也要引證據（會改 `request_hash`），發表前不動。
 
 ## 本次變更（2026-12-01 — 頭版稿被數字誤報暫扣，驗證 `NUMBER_CHECK_V2`，互動 session）
 
