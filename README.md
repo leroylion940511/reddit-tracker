@@ -22,7 +22,7 @@ flowchart TD
     I --> J{"人工核可<br/>（只限 mas）"}
     J -->|08:35 publish| K["Telegram 精選＋完整 HTML 報紙"]
     I --> L["FastAPI web<br/>/daily/、回放頁 /daily/DATE/newsroom"]
-    M["LLM 層：本機 Codex CLI<br/>每次嘗試寫 llm_records、可 replay"] -.-> E
+    M["LLM 層：Gemini API（線上撰稿）<br/>每次嘗試寫 llm_records、可 replay；本機 Codex CLI 僅供重跑實驗"] -.-> E
     M -.-> G
     M -.-> H
 ```
@@ -88,15 +88,15 @@ flowchart TD
 
 | 檔案 | 用途 |
 | --- | --- |
-| `llm/codex.py` | 預設 provider：subprocess 呼叫本機 Homebrew 的 `codex exec`（`/opt/homebrew/bin/codex`）（吃 ChatGPT 訂閱登入，不需 API key）。每次在空暫存目錄、read-only sandbox、忽略使用者 config／rules 下執行，關閉 shell／子 agent 等工具，輸出含本機機密就丟棄 |
-| `llm/codex_version.py` | Codex CLI 版本守門：排程啟動與每天 06:00 準備前跑 `codex --version`，和 `DAILY_MODEL_VERSION` 的 `codex-cli` 段比對；不一致或讀不到記 ERROR＋Telegram 警告，不擋出刊。`llm_records.model_version` 記實測版本（讀不到寫 `codex-cli unknown(locked X)`） |
-| `llm/gemini.py` | 備用 provider（`DAILY_WRITER=gemini`）；日報預設不建立它 |
+| `llm/codex.py` | 備用 provider（`DAILY_WRITER=codex`，線上已不用）或重跑實驗時使用：subprocess 呼叫本機 Homebrew 的 `codex exec`（`/opt/homebrew/bin/codex`）（吃 ChatGPT 訂閱登入，不需 API key）。每次在空暫存目錄、read-only sandbox、忽略使用者 config／rules 下執行，關閉 shell／子 agent 等工具，輸出含本機機密就丟棄 |
+| `llm/codex_version.py` | Codex CLI 版本守門：只在 `DAILY_WRITER=codex` 時生效：排程啟動與每天 06:00 準備前跑 `codex --version`，和 `DAILY_MODEL_VERSION` 的 `codex-cli` 段比對；不一致或讀不到記 ERROR＋Telegram 警告，不擋出刊。其他 writer 直接跳過。`llm_records.model_version` 記實測版本（讀不到寫 `codex-cli unknown(locked X)`） |
+| `llm/gemini.py` | 線上撰稿 provider（`DAILY_WRITER=gemini`，production 使用中）；每期準備前先探測 |
 | `llm/fake.py` | 離線、不扣額度，給開發測試 |
 | `llm/quota.py` | `ModelQuotaGuard`：以 model 字串為鍵，所有用途共用一個每日計數（`LLM_DAILY_LIMIT`，預設 60），太平洋時間換日，跨 process 共用 state 檔；**每次嘗試（含重試）扣一格**，用完就改模板稿 |
 | `llm/records.py` | 每一次 subprocess 嘗試寫一筆 `llm_records`：`request_hash`、`prompt_text`、`response_text`、`latency_ms`、`ok`、`error`、`role`、`run_variant`、`edition_date`、`story_id`、`model_version` |
 | `llm/replay.py` | 以 `request_hash`（sha256(system＋prompt＋model＋schema)）找回錄好的回應重播；**找不到就丟 `ReplayMissing`，不會默默呼叫真模型** |
 
-`DAILY_WRITER` 只允許 `codex`／`gemini`／`template`／`fake`（`config.LLM_PROVIDERS`；網頁備援已移除且禁止）。找不到 `CODEX_BIN` 時整期改用模板稿；`gemini` 在準備前探測失敗時也整期改用模板稿（不退回 Codex）。**2026-11-29 起 production 用 `DAILY_WRITER=gemini`、`gemini-3.8-flash`**（`docs/eval/gemini_trial.md`）。實驗與試刊的模型字串：`gpt-6.1-sol | codex-cli 0.166.0 | reasoning_effort=low`（`final-1120` 凍結的就是這一版）；Codex CLI 已在 2026-11-28 升到 0.172.0，重跑實驗時 `llm_records.model_version` 會記實測版本，版本守門只在 `DAILY_WRITER=codex` 時檢查。replay 的 `request_hash` 不含 CLI 版本。
+`DAILY_WRITER` 只允許 `codex`／`gemini`／`template`／`fake`（`config.LLM_PROVIDERS`；網頁備援已移除且禁止）。`DAILY_WRITER=codex` 時找不到 `CODEX_BIN` 會整期改用模板稿；`gemini` 在準備前探測失敗時也整期改用模板稿（不退回 Codex）。程式預設值仍是 `codex`（`config.py`），production 的 `.env` 明確設為 `gemini`。**2026-11-29 起 production 用 `DAILY_WRITER=gemini`、`gemini-3.8-flash`**（`docs/eval/gemini_trial.md`）。實驗與試刊的模型字串：`gpt-6.1-sol | codex-cli 0.166.0 | reasoning_effort=low`（`final-1120` 凍結的就是這一版）；Codex CLI 已在 2026-11-28 升到 0.172.0，重跑實驗時 `llm_records.model_version` 會記實測版本，版本守門只在 `DAILY_WRITER=codex` 時檢查。replay 的 `request_hash` 不含 CLI 版本。
 
 ## 快速開始
 
@@ -129,7 +129,7 @@ uv run python -m reddit_tracker.web
 | `DATABASE_URL` | `sqlite:///./reddit_tracker.db` | SQLAlchemy URL |
 | `DAILY_EDITION_ENABLED` | `false` | true 才註冊 06:00 準備／08:35 發行兩個 job |
 | `DAILY_MODE` | `pipeline` | `pipeline` 或 `mas`，其他值啟動即報錯 |
-| `DAILY_WRITER` | `codex` | `codex`／`gemini`／`template`／`fake` |
+| `DAILY_WRITER` | `codex`（程式預設；production `.env` 設 `gemini`） | `codex`／`gemini`／`template`／`fake` |
 | `DAILY_MODEL_VERSION` | `gpt-6.1-sol \| codex-cli 0.166.0 \| reasoning_effort=low` | P／M 共用的完整模型版本字串；`codex-cli` 段是版本守門的鎖定值 |
 | `DAILY_PREPARE_HOUR`／`DAILY_PREPARE_MINUTE` | `6`／`0` | 準備時間 |
 | `DAILY_DELIVERY_HOUR`／`DAILY_DELIVERY_MINUTE` | `8`／`35` | 發行時間 |
@@ -166,7 +166,7 @@ uv run python -m reddit_tracker.web
 | `NEWSROOM_DELIVERY_TIMEZONE` | `Asia/Taipei` | 排程時區 |
 | `LLM_DAILY_LIMIT` | `60` | 每個模型每日嘗試次數上限（所有用途共用） |
 | `LLM_QUOTA_STATE_PATH` | `~/.local/state/reddit-tracker/llm-quota.json` | 額度 state 檔（2026-11-13 前在 `/tmp`，重開機會被清掉） |
-| `CODEX_BIN` | `/opt/homebrew/bin/codex` | Codex CLI 路徑（Homebrew cask） |
+| `CODEX_BIN` | `/opt/homebrew/bin/codex` | Codex CLI 路徑（Homebrew cask）；只在 `DAILY_WRITER=codex` 或重跑實驗時需要 |
 | `CODEX_MODEL` | `gpt-6.1-sol` | |
 | `CODEX_REASONING_EFFORT` | `low` | |
 | `CODEX_TIMEOUT_SECONDS` | `150` | 單次嘗試逾時（2026-11-06 前是 300；成功的呼叫最長約 45 秒） |
