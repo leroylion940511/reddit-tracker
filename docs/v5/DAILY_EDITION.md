@@ -431,6 +431,19 @@ PITCH 在 beats 裡同一版併成一步，這裡照提案篇數算，所以 `me
 來源列是「媒體｜標題｜時間（台北）」；「為什麼重要」裡的 `[S1]` 也變成連結；頁尾有「依標題與摘要撰稿」；
 M 組頁尾的撰稿數照版面上有全文的稿計算。
 
+### 審核聲明（2026-12-21，指導老師審查要求）
+
+`render.review_notice()`：`DAILY_REQUIRE_APPROVAL=false` 回 `"AI 撰稿、未經人工審核"`，true 回 `"AI 撰稿，全文經人工核可後刊出"`。
+`render_html` 印在報頭（`<p class="review">`）與頁尾第一句；`telegram_digest` 印在第二行（`⚠️ …`），市場行情順延到第 4 行。
+
+### T2 程式重驗（2026-12-21）
+
+`review._checker_llm`（查核員模型的重判，含百分比與記者反駁兩種入口）兩處都要過程式重驗才標 checked：
+- 接受反駁：見 D3「T2 的接法」。
+- 查核員模型 CHALLENGE 後記者 REVISE：寫新版、發 `REVISION_DONE` 後跑 `discussion.program_problems(new, evidence)`（證據找不到的數字、仍引用已刪除的來源）；有問題發 `STILL_BAD` CHALLENGE（同一串已有 2 則時由 `post_message` 轉 HOLD），沒問題標 checked 並發 `system → reporter RELEASE`（`"重驗：數字都找得到、沒有引用已刪除的來源"`）。
+- 記者沒有可用的修改（解析失敗或正文空白）：不寫新版，發 `STILL_BAD` CHALLENGE（`"記者沒有可用的修改，查核員的異議沒有解決"`）。12-21 以前會把原文照抄成新版並標 checked。
+- 不新增模型呼叫、不改提示詞，`request_hash` 不變。
+
 ## 試編紀錄（2026-10-26，production DB 複本，報紙日期 10/27）
 
 - 1,743 個候選事件 → 編輯會議合併 8 組（巴西、塞爾維亞、委內瑞拉的中英文報導；五中全會三個事件；福田康夫；Anthropic IPO 等）→ 42 則：頭版 6、各版 36。
@@ -808,7 +821,7 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
 - 結果記在 payload（DECISION 發出即標 handled）：`{action: "ARBITRATE", dispute: kind, side, by: eic|program, why, program_reason?}`。總編回應無效時，判給提出異議的一方，`by=program`。
 - 程式護欄（只限 kind=checker）：`program_problems(version, evidence)` 有問題時，總編不能判 REPORTER，一律改成 CHECKER 並寫 `program_reason`。問題有兩種：數字在證據裡找不到，或稿件 `source_ids` 仍引用已刪除的來源。
 - T2 的接法（`review._checker_llm`，只在開關打開而且這次判斷是記者反駁後的重判）：
-  - 查核員接受反駁（不是 CHALLENGE）：補發 `system → reporter RELEASE`（`"查核員接受記者反駁，放行"`）。關閉時照舊不發，所以舊的「協商串沒有結局」只有關閉時才會出現。
+  - 查核員接受反駁（不是 CHALLENGE）：**2026-12-21 起不論開關**，先跑 `program_problems(version, evidence)`；有問題發 `fact_checker → reporter CHALLENGE`（`{problem: "STILL_BAD", detail: "查核員接受反駁，但程式重驗仍不過：…"}`），稿件停在 challenged；沒問題才標 checked 並發 `system → reporter RELEASE`（`"查核員接受記者反駁，程式重驗通過，放行"`）。12-21 以前只在開關打開時發 RELEASE，而且不跑程式重驗。
   - 查核員仍 CHALLENGE，而且沒轉成 HOLD：呼叫 `arbitrate`。
     - 判 REPORTER：版本設成 `checked`，發 `system RELEASE`（`"總編仲裁採記者說法，放行"`）。
     - 判 CHECKER：記者修稿的 user 開頭加「總編仲裁：採查核員意見，必須改稿，不能再反駁。」。記者再反駁或沒有正文時，發 `system → human HOLD`（`"總編仲裁要求改稿，記者沒有可用的修改，HOLD"`）。

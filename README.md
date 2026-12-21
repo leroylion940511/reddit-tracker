@@ -256,7 +256,7 @@ deploy/install_launchd.sh rsshub-install    # 本機 RSSHub（只綁 127.0.0.1:1
 REDDIT_TRACKER_NO_DOTENV=1 uv run python -m pytest -q
 ```
 
-目前基準（2026-11-26，production checkout）：579 passed／4 skipped，沒有 xfail。4 個 skip 是重編版不適用的案例（E03、E05、E11 的事件沒見報，E12 沒有只來自 arXiv 的刊出稿）；沒有唯讀母本 `data/snapshots/2026-10-27.db` 的 worktree 是 576 passed／7 skipped。
+目前基準（2026-12-21，production checkout）：700 passed／4 skipped，沒有 xfail。4 個 skip 是重編版不適用的案例（E03、E05、E11 的事件沒見報，E12 沒有只來自 arXiv 的刊出稿）；沒有唯讀母本 `data/snapshots/2026-10-27.db` 的 worktree 是 697 passed／7 skipped。
 
 - **測試不呼叫真 LLM**：`tests/llm_guard.py` 全域擋 codex subprocess 與 Gemini HTTP；額度 state 檔改到 `tmp_path`。
 - **回歸集 E01–E16**（`tests/regression/cases/`，10/27 首期的 15 個錯誤案例＋E09 非錯誤案例）：runner 用離線 fixture 在 tmp SQLite 照線上時間表重編 10/27，撰稿走 `llm/replay.py` 錄音重播，案例到期還掛 xfail 會失敗。只跑回歸集：
@@ -280,6 +280,9 @@ REDDIT_TRACKER_NO_DOTENV=1 uv run python -m pytest -q
 | `scripts/exp3_results.py` ＋ `reddit_tracker/eval/exp3.py` | 實驗三結果表：B（agy）原始輸出 `--from-raw DIR` 解析成 `docs/eval/exp3/B_labels.json`，逐期／合計主指標、M−P、exact 符號檢定、各類錯誤、猜組別、逐篇明細；`--write` 寫 `docs/eval/exp3_results.md`（保留手寫分析標記以下） |
 | `scripts/sample_exp2.py` | 實驗二：從 M 組稿固定種子抽 25 篇 |
 | `scripts/run_exp2.py` ＋ `reddit_tracker/eval/exp2.py` | 實驗二：查核員全關／只開程式工具／程式＋LLM 三組執行與結果表。`build` 凍結案例、`draft` 產生共用的 v1、`run` 跑三組、`report` 出表；`ablation`／`ablation-report` 是課後補充消融 (c+)；`--work-dir` 指定輸出目錄。不加 `--live` 只重播帳本。設計見 [`docs/eval/EXP2_DESIGN.md`](docs/eval/EXP2_DESIGN.md) |
+| `scripts/exp1_sensitivity.py` | 實驗一敏感度分析：用最終標籤（不一致採 agy）與只用 grok 兩種標準重算 test 結果表；只讀 `docs/eval/cluster_pairs_v1.csv` |
+| `scripts/manual_relabel.py` | 作者人工複標：`sample` 以固定種子抽實驗一 test 20 組、實驗三 20 篇，產生盲表單到 `annotation/manual/`（不覆寫）；`agree [--write]` 算與 grok、agy、最終標籤的一致率與 κ，寫 `docs/eval/manual_relabel_results.md`。不填任何標籤 |
+| `scripts/compare_number_check.py <db>` | 唯讀比較數字核對 V1／V2 在所有 MAS 稿件版本上的點名；「V2 少點名」是至少少一個數字，摘要另印完全不再被點名的版數 |
 | `scripts/trial_metrics.py` | 試刊逐期指標表（呼叫數、耗時、訊息、重複主稿候選） |
 | `scripts/exp3_evidence_gap.py` | 重建 P、M 兩組證據包，比對差異來自哪個參數 |
 | `scripts/collect_blind_hashes.py` | 把每天的盲計對照表雜湊整理成 `docs/eval/blind_mapping.sha256` |
