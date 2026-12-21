@@ -66,7 +66,7 @@ def main(db_path: str) -> None:
         "from story_versions sv join stories s on s.id = sv.story_id "
         "where sv.run_variant = 'mas' order by s.edition_date, sv.story_id, sv.version"
     ).fetchall()
-    total = flagged_v1 = flagged_v2 = reproduced = recorded_v1 = 0
+    total = flagged_v1 = flagged_v2 = reproduced = recorded_v1 = cleared = 0
     gone, new = [], []
     for story_id, version, edition_date, body, source_ids in rows:
         evidence = evidence_text(json.loads(source_ids or "[]"))
@@ -79,13 +79,15 @@ def main(db_path: str) -> None:
             recorded_v1 += 1
             reproduced += set(v1) >= recorded[story_id]
         if set(v1) - set(v2):
+            cleared += not v2
             gone.append((edition_date, story_id, version, sorted(set(v1) - set(v2)), body))
         if set(v2) - set(v1):
             new.append((edition_date, story_id, version, sorted(set(v2) - set(v1)), body))
 
     print(f"versions={total} flagged V1={flagged_v1} V2={flagged_v2}; "
-          f"recorded v1 challenges reproduced {reproduced}/{recorded_v1}")
-    for title, changes in (("V2 不再點名", gone), ("V2 新增點名", new)):
+          f"recorded v1 challenges reproduced {reproduced}/{recorded_v1}; "
+          f"V2 少點名 {len(gone)} 版，其中完全不再被點名 {cleared} 版")
+    for title, changes in (("V2 少點名（至少一個數字 V2 不再點名；整版不一定不再被點名）", gone), ("V2 新增點名", new)):
         print(f"\n== {title}（{len(changes)} 版）")
         for edition_date, story_id, version, numbers, body in changes:
             shown = " / ".join(f"{x}:「{context(body, x)}」" for x in numbers)
