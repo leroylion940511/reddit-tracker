@@ -436,6 +436,8 @@ M 組頁尾的撰稿數照版面上有全文的稿計算。
 `render.review_notice()`：`DAILY_REQUIRE_APPROVAL=false` 回 `"AI 撰稿、未經人工審核"`，true 回 `"AI 撰稿，全文經人工核可後刊出"`。
 `render_html` 印在報頭（`<p class="review">`）與頁尾第一句；`telegram_digest` 印在第二行（`⚠️ …`），市場行情順延到第 4 行。
 
+**Telegram 來源媒體**（同日）：`render.source_outlets(article, limit=3) -> str` 依 `article.sources` 的順序取 `outlet`、去重，最多三家（`中央社、BBC、Reuters 等 4 家`），沒有來源回空字串。`telegram_digest` 的頭版每行變成 `N. 標題（來源：…）`，沒有來源（模板稿）就只印標題。完整來源清單仍在 HTML 報紙。
+
 ### T2 程式重驗（2026-12-21）
 
 `review._checker_llm`（查核員模型的重判，含百分比與記者反駁兩種入口）兩處都要過程式重驗才標 checked：

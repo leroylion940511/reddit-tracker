@@ -344,11 +344,28 @@ def render_index(editions: list[tuple[date, str]]) -> str:
 """
 
 
+def source_outlets(article: ViewArticle, limit: int = 3) -> str:
+    """Telegram 標題後的來源媒體：依來源順序去重，最多列 limit 家，超過寫「等 N 家」。
+
+    2026-12-21 指導老師審查要求刊出的訊息讓讀者看得到出處；沒有來源（模板稿）回空字串。
+    """
+    outlets: list[str] = []
+    for source in article.sources or []:
+        name = (source.get("outlet") or "").strip() if isinstance(source, dict) else ""
+        if name and name not in outlets:
+            outlets.append(name)
+    if not outlets:
+        return ""
+    shown = "、".join(outlets[:limit])
+    return shown if len(outlets) <= limit else f"{shown} 等 {len(outlets)} 家"
+
+
 def telegram_digest(view: EditionView) -> str:
     front = [a for a in view.articles if a.is_front and not a.withheld]
     lines = [f"📰 AI 綜合日報｜{edition_title(view.edition_date)}", f"⚠️ {review_notice()}", "", "【頭版】"]
     for article in front:
-        lines.append(f"{article.position}. {article.headline}")
+        outlets = source_outlets(article)
+        lines.append(f"{article.position}. {article.headline}" + (f"（來源：{outlets}）" if outlets else ""))
         if article.deck and article.writer != "template":
             lines.append(f"   {article.deck}")
     counts = []
