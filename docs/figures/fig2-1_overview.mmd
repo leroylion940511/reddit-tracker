@@ -1,0 +1,15 @@
+flowchart TD
+    A["① 來源登錄表<br/>104 個啟用來源：RSS、本機 RSSHub"] -->|每 15 分鐘| B["② 收集：正規化、去重<br/>source_items"]
+    B --> C["③ 事件聚合<br/>TF-IDF＋共同實體，兩段門檻<br/>story_clusters"]
+    C -->|06:00| D["④ 評分、分版、跨語言合併、快照<br/>daily_snapshots"]
+    D --> P["P 流水線（對照組）<br/>一版一次撰稿，只存影子版"]
+    D --> M["M 六角色編輯室<br/>agent_messages／story_versions／page_plans"]
+    P --> K["⑤ 程式檢查：數字、長度、警語"]
+    M --> K
+    K --> R["⑥ render 依 page_plans 排版"]
+    R -->|只有 M，08:35| T["Telegram 精選＋HTML 報紙"]
+    R -->|P| S["影子版，只存不發"]
+    L["LLM 層：試刊與實驗用本機 Codex CLI，11/29 起 Gemini API<br/>每次嘗試寫 llm_records，可重播"] -.-> D
+    L -.-> P
+    L -.-> M
+    M --> V["回放頁：協商串、泳道圖、摘要卡、3D 編輯室"]

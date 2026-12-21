@@ -1,0 +1,10 @@
+erDiagram
+    story_clusters ||--o{ source_items : "cluster_id"
+    daily_snapshots ||--o{ stories : "edition_date"
+    stories ||--o{ story_versions : "story_id"
+    stories ||--o{ agent_messages : "story_id"
+    agent_messages ||--o{ story_versions : "caused_by_message_id"
+    agent_messages ||--o{ page_plans : "decided_by_message_id"
+    llm_records ||--o{ agent_messages : "llm_call_id"
+    daily_editions ||--o{ daily_articles : "edition_id"
+    story_clusters ||--o{ daily_articles : "cluster_id"
