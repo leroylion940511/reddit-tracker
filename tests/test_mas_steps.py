@@ -267,6 +267,95 @@ def test_t2_rebut_then_second_challenge_then_revision(session):
     assert version.status == "checked" and version.version == 2
 
 
+def _t2_types(session):
+    return [row.type for row in session.scalars(select(AgentMessage).order_by(AgentMessage.id))]
+
+
+def test_t2_rebut_accepted_by_checker_cannot_release_unsupported_number(session):
+    """2026-12-21 審查：記者反駁、查核員模型回 OK，程式點名的無出處數字仍不能放行。"""
+    story = _story(session, 21)
+    state = {"reporter": 0}
+
+    def handler(kwargs):
+        if "查核員" in kwargs["system"]:
+            return _checker("OK")
+        state["reporter"] += 1
+        if state["reporter"] == 1:
+            return _draft("收盤漲 14%，成交 999 億。[S1]")
+        return _draft("", action="REBUT", reason="999 億是交易所公告")
+
+    version = review_one(
+        session, edition_date=DAY, story=story, evidence=[_ev("股市", "收盤 14% 開盤 17%", item_id=3)],
+        client=Scripted(handler), now=NOW,
+    )
+    types = _t2_types(session)
+    assert "REBUT" in types and "RELEASE" not in types
+    last = session.scalars(select(AgentMessage).order_by(AgentMessage.id.desc())).first()
+    assert last.type == "CHALLENGE" and last.payload["problem"] == "STILL_BAD" and "999" in last.payload["detail"]
+    assert version.version == 1 and version.status == "challenged"
+
+
+def test_t2_revision_after_checker_challenge_is_rechecked(session):
+    """2026-12-21 審查：查核員模型要求改稿後，新稿要過程式重驗，不能直接 checked。"""
+    story = _story(session, 22)
+    state = {"reporter": 0}
+
+    def handler(kwargs):
+        if "查核員" in kwargs["system"]:
+            return _checker()
+        state["reporter"] += 1
+        if state["reporter"] == 1:
+            return _draft("收盤漲 14%，開盤曾漲 17%。[S1]")
+        return _draft("收盤漲 14%，開盤曾漲 17%，成交 999 億。[S1]", action="REVISE")
+
+    version = review_one(
+        session, edition_date=DAY, story=story, evidence=[_ev("股市", "收盤 14% 開盤 17%", item_id=3)],
+        client=Scripted(handler), now=NOW,
+    )
+    types = _t2_types(session)
+    assert types.count("CHALLENGE") == 2 and "REVISION_DONE" in types and "RELEASE" not in types
+    assert version.version == 2 and version.status == "challenged"
+
+
+def test_t2_revision_passing_recheck_is_released(session):
+    story = _story(session, 23)
+    state = {"reporter": 0}
+
+    def handler(kwargs):
+        if "查核員" in kwargs["system"]:
+            return _checker()
+        state["reporter"] += 1
+        if state["reporter"] == 1:
+            return _draft("收盤漲 14%，開盤曾漲 17%。[S1]")
+        return _draft("收盤漲 14%，開盤曾漲 17%，兩者不是同一時點。[S1]", action="REVISE")
+
+    version = review_one(
+        session, edition_date=DAY, story=story, evidence=[_ev("股市", "收盤 14% 開盤 17%", item_id=3)],
+        client=Scripted(handler), now=NOW,
+    )
+    assert _t2_types(session)[-1] == "RELEASE"
+    assert version.version == 2 and version.status == "checked"
+
+
+def test_t2_no_usable_revision_after_checker_challenge_stays_challenged(session):
+    """記者沒給可用的修改時，不再把被質疑的原文照抄成新版標 checked。"""
+    story = _story(session, 24)
+    state = {"reporter": 0}
+
+    def handler(kwargs):
+        if "查核員" in kwargs["system"]:
+            return _checker()
+        state["reporter"] += 1
+        return _draft("收盤漲 14%，開盤曾漲 17%。[S1]") if state["reporter"] == 1 else "不是 JSON"
+
+    version = review_one(
+        session, edition_date=DAY, story=story, evidence=[_ev("股市", "收盤 14% 開盤 17%", item_id=3)],
+        client=Scripted(handler), now=NOW,
+    )
+    assert "REVISION_DONE" not in _t2_types(session)
+    assert version.version == 1 and version.status == "challenged"
+
+
 # ── 步驟 9：T1／T3／渲染／回放 ───────────────────────────────────────────
 
 

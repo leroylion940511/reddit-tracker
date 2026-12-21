@@ -1,5 +1,7 @@
 """記者撰稿、程式＋查核員 LLM 查核、CHALLENGE 後修稿與 REBUT 裁決（P3-3 第 5 段，從 orchestrator.py 逐字搬出）。
 
+2026-12-21：接受反駁與查核員要求的改稿，都要再過程式重驗（`discussion.program_problems`）才標 checked。
+
 `orchestrator` 以同名重新匯出，舊名稱相容。共用的模型呼叫（`_ask`、`_degrade`、`_quota_left`）、
 `_evidence_block`、`CHECKER_MODES` 仍在 orchestrator；會被測試 patch 在 orchestrator 上的
 `irrelevant_sources` 也一律用 `orch.X` 在呼叫時查找（兩個模組互相引用，不能在 import 時取名稱）。
@@ -326,14 +328,26 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
         )
         return latest_version(session, story.id) or version
     if parsed.action != "CHALLENGE":
+        problems = discussion.program_problems(version, evidence) if rebut else []
+        if problems:
+            # 查核員模型接受反駁，但程式查到的無出處數字、已刪除的來源不能被模型的 OK 推翻（報告 3.2；
+            # 2026-12-21 指導老師審查指出這裡原本直接放行）。停在 challenged，發行時依 DAILY_WITHHOLD_CHALLENGED 處理。
+            post_message(
+                session, run_variant=MAS, edition_date=edition_date, sender="fact_checker", recipient="reporter",
+                type="CHALLENGE", now=clock.tick(), story_id=story.id, target_version=version.version,
+                correlation_id=corr, llm_call_id=checker_call,
+                payload={"problem": "STILL_BAD", "detail": "查核員接受反駁，但程式重驗仍不過：" + "；".join(problems)},
+            )
+            return latest_version(session, story.id) or version
         version.status = "checked"
         session.flush()
-        if rebut and discussion.enabled():
-            # MAS_DISCUSSION：查核員接受反駁時補一則放行，協商串才有結局（關閉時照舊不發）
+        if rebut:
+            # 接受反駁時一律補一則放行（程式重驗已過），協商串才有結局
             post_message(
                 session, run_variant=MAS, edition_date=edition_date, sender="system", recipient="reporter",
                 type="RELEASE", now=clock.tick(), story_id=story.id, target_version=version.version,
-                correlation_id=corr, payload={"detail": "查核員接受記者反駁，放行"}, llm_call_id=checker_call,
+                correlation_id=corr, payload={"detail": "查核員接受記者反駁，程式重驗通過，放行"},
+                llm_call_id=checker_call,
             )
         return version
     message = post_message(
@@ -391,9 +405,14 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
             clock=clock, corr=corr, degraded=degraded, rebut=draft.reason,
         )
     if draft is None or not draft.body:
-        headline, deck, body, why = version.headline, version.deck or "", version.body, version.why_it_matters or ""
-    else:
-        headline, deck, body, why = draft.headline or version.headline, draft.deck, draft.body, draft.why_it_matters
+        # 記者沒有可用的修改：原本會把被質疑的原文照抄成新版再標 checked；改成異議沒有解決。
+        post_message(
+            session, run_variant=MAS, edition_date=edition_date, sender="fact_checker", recipient="reporter",
+            type="CHALLENGE", now=clock.tick(), story_id=story.id, target_version=version.version,
+            correlation_id=corr, payload={"problem": "STILL_BAD", "detail": "記者沒有可用的修改，查核員的異議沒有解決"},
+        )
+        return latest_version(session, story.id) or version
+    headline, deck, body, why = draft.headline or version.headline, draft.deck, draft.body, draft.why_it_matters
     new = write_story_version(
         session, story_id=story.id, run_variant=MAS, expected_latest=version.version, headline=headline, deck=deck,
         body=body, why_it_matters=why, source_ids=list(version.source_ids or []), status="draft",
@@ -403,6 +422,22 @@ def _checker_llm(session, *, edition_date, story, evidence, version, client, clo
         session, run_variant=MAS, edition_date=edition_date, sender="reporter", recipient="fact_checker",
         type="REVISION_DONE", now=clock.tick(), story_id=story.id, correlation_id=corr,
         payload={"new_version": new.version, "change": parsed.required_action}, llm_call_id=reporter_call,
+    )
+    # 新稿要過程式重驗才標 checked（2026-12-21 指導老師審查指出這裡原本沒重驗）
+    problems = discussion.program_problems(new, evidence)
+    if problems:
+        post_message(
+            session, run_variant=MAS, edition_date=edition_date, sender="fact_checker", recipient="reporter",
+            type="CHALLENGE", now=clock.tick(), story_id=story.id, target_version=new.version, correlation_id=corr,
+            payload={"problem": "STILL_BAD", "detail": "修訂後程式重驗仍不過：" + "；".join(problems)},
+        )
+        return latest_version(session, story.id) or new
+    new.status = "checked"
+    session.flush()
+    post_message(
+        session, run_variant=MAS, edition_date=edition_date, sender="system", recipient="reporter", type="RELEASE",
+        now=clock.tick(), story_id=story.id, target_version=new.version, correlation_id=corr,
+        payload={"detail": "重驗：數字都找得到、沒有引用已刪除的來源"},
     )
     new.status = "checked"
     session.flush()

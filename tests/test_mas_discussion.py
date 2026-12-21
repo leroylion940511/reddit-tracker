@@ -411,7 +411,7 @@ def test_t2_arbitration_cannot_overrule_program_numbers(session, discuss_on):
 def test_t2_checker_concedes_after_rebut_releases(session, discuss_on):
     version, _ = _t2(session, "REPORTER", checker_after_rebut="OK")
     assert not _decisions(session, "ARBITRATE")
-    assert _messages(session, "RELEASE")[-1].payload["detail"] == "查核員接受記者反駁，放行"
+    assert _messages(session, "RELEASE")[-1].payload["detail"] == "查核員接受記者反駁，程式重驗通過，放行"
     assert version.status == "checked"
 
 
