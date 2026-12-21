@@ -43,6 +43,7 @@ a:focus-visible{outline:2px solid var(--wire);outline-offset:2px}
 header.mast{text-align:center;padding:32px 0 16px;border-bottom:6px solid var(--seal)}
 header.mast h1{margin:0;font-size:clamp(36px,7vw,68px);letter-spacing:.06em;line-height:1.15;font-weight:700}
 header.mast .date{margin:10px 0 0;font-family:var(--sans);font-size:17px;line-height:1.4}
+header.mast .review{margin:8px 0 0;font-family:var(--sans);font-size:15px;font-weight:700;color:var(--seal)}
 header.mast .folio{margin:4px 0 0;font-family:var(--sans);font-size:15px;line-height:1.45;color:var(--muted)}
 nav{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;padding:12px 0;border-bottom:1px solid var(--rule);font:16px/1.4 var(--sans)}
 nav a{color:var(--ink);text-decoration:none;padding:4px 0}
@@ -266,6 +267,21 @@ def _mast_meta(view: EditionView) -> str:
     )
 
 
+AI_UNREVIEWED = "AI 撰稿、未經人工審核"
+AI_REVIEWED = "AI 撰稿，全文經人工核可後刊出"
+
+
+def review_notice() -> str:
+    """刊出稿與 Telegram 的審核聲明（2026-12-21 指導老師審查要求）。
+
+    `DAILY_REQUIRE_APPROVAL=false`（2026-11-15 起的線上設定）時寫「AI 撰稿、未經人工審核」；
+    要核可時只有核准稿出全文，改寫成經人工核可。
+    """
+    from ..config import get_settings
+
+    return AI_REVIEWED if get_settings().daily_require_approval else AI_UNREVIEWED
+
+
 def render_html(view: EditionView) -> str:
     """只吃 `EditionView`。版位來自 page_plans，不直接讀 scoring 的順序。"""
     sections = view.sections
@@ -291,17 +307,18 @@ def render_html(view: EditionView) -> str:
         template_count = sum(1 for a in written.values() if a.writer == "template")
         ai_count = len(written) - template_count
     title = f"AI 綜合日報｜{view.edition_date.isoformat()}"
+    notice = review_notice()
     return f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>{escape(title)}</title><style>{_CSS}</style></head>
 <body><div class="wrap">
-<header class="mast"><h1>AI 綜合日報</h1>{_mast_meta(view)}</header>
+<header class="mast"><h1>AI 綜合日報</h1>{_mast_meta(view)}<p class="review">{escape(notice)}</p></header>
 <nav><a href="#front">頭版</a>{nav}</nav>
 {_market_html(view.market if view.market is not None else stats.get("market"), view.edition_date)}
 <h2 class="section" id="front">頭版</h2><div class="front">{"".join(_article_html(a, lead=(i == 0)) for i, a in enumerate(front))}{_section_briefs_html(stats.get("briefs"), sections)}</div>
 {"".join(blocks)}
 <footer>
-<p>本報由 AI 協作編採，依標題與摘要撰稿：程式依獨立出處數、官方來源、時效與升溫速度選題，AI 依各家媒體的標題與摘要撰稿，未讀取全文、未做現場採訪。每則附原始來源，請以原文為準。</p>
+<p><strong>{escape(notice)}。</strong>本報由 AI 協作編採，依標題與摘要撰稿：程式依獨立出處數、官方來源、時效與升溫速度選題，AI 依各家媒體的標題與摘要撰稿，未讀取全文、未做現場採訪。每則附原始來源，請以原文為準。</p>
 <p>標示「單一來源」者目前僅一家媒體報導；「社群觀察」為網路討論，不代表整體民意，亦非已證實的事實；「摘要整理」為未經 AI 改寫的來源摘要。「多來源」只計算獨立來源，轉載併成一列。</p>
 <p>素材收集 {escape(str(stats.get("candidate_clusters", "—")))} 個事件｜AI 撰稿 {escape(str(ai_count))} 則｜摘要整理 {escape(str(template_count))} 則</p>
 </footer></div></body></html>
@@ -329,7 +346,7 @@ def render_index(editions: list[tuple[date, str]]) -> str:
 
 def telegram_digest(view: EditionView) -> str:
     front = [a for a in view.articles if a.is_front and not a.withheld]
-    lines = [f"📰 AI 綜合日報｜{edition_title(view.edition_date)}", "", "【頭版】"]
+    lines = [f"📰 AI 綜合日報｜{edition_title(view.edition_date)}", f"⚠️ {review_notice()}", "", "【頭版】"]
     for article in front:
         lines.append(f"{article.position}. {article.headline}")
         if article.deck and article.writer != "template":
@@ -349,8 +366,8 @@ def telegram_digest(view: EditionView) -> str:
         line = "　".join(f"{m['name']} {m['close']}（{m['change_pct']}）" for m in market)
         if market_stale(market, view.edition_date):
             line += f"　⚠️{STALE_LABEL}（{market[0].get('date') or '日期不明'} 收盤）"
-        lines.insert(2, line)
-        lines.insert(3, "")
+        lines.insert(3, line)
+        lines.insert(4, "")
     text = "\n".join(lines)
     return text if len(text) <= TELEGRAM_LIMIT else text[: TELEGRAM_LIMIT - 1] + "…"
 
