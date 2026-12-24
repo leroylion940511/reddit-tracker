@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人工複標</title>
+<style>
+:root { --ink:#1d2430; --soft:#5b6472; --line:#d9dee5; --bg:#f4f6f8; --card:#fff; --blue:#1f5fa8; --blue-bg:#e6eff9; --red:#a8321f; --red-bg:#fbe9e5; --mark:#ffe58a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.75 "PingFang TC",system-ui,sans-serif; }
+button,textarea { font:inherit; color:inherit; }
+button { cursor:pointer; border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 16px; }
+button:hover { border-color:var(--blue); }
+button:focus-visible,textarea:focus-visible,summary:focus-visible { outline:3px solid #8db8e8; outline-offset:1px; }
+header { position:sticky; top:0; z-index:5; background:var(--card); border-bottom:1px solid var(--line); padding:10px 24px; }
+.bar { max-width:1320px; margin:auto; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+.tab[aria-selected=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+#status { margin-left:auto; color:var(--soft); font-size:15px; } #status.bad { color:var(--red); font-weight:600; }
+#dots { max-width:1320px; margin:8px auto 0; display:flex; flex-wrap:wrap; gap:5px; }
+#dots button { width:34px; height:30px; padding:0; font-size:14px; border-radius:6px; }
+#dots .done { background:var(--blue-bg); border-color:#a9c6e6; color:var(--blue); } #dots .now { outline:2px solid var(--ink); }
+main { max-width:1320px; margin:auto; padding:20px 24px 90px; }
+h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:21px; line-height:1.5; margin:0 0 10px; } h3 { font-size:16px; margin:0 0 8px; color:var(--soft); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; } .article { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; align-items:start; }
+.meta { color:var(--soft); font-size:15px; } .empty { color:var(--red); }
+details { margin:12px 0; } summary { cursor:pointer; color:var(--blue); }
+.rules { font-size:16px; } .rules li { margin:3px 0; }
+.answer { margin-top:16px; } .choices { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0; }
+.choices button { min-width:130px; padding:10px 20px; font-size:18px; }
+button[aria-pressed=true] { background:var(--blue); border-color:var(--blue); color:#fff; } button.flag[aria-pressed=true] { background:var(--red); border-color:var(--red); }
+textarea { width:100%; border:1px solid #aeb6c1; border-radius:8px; padding:8px 12px; background:#fff; resize:vertical; }
+.need { color:var(--red); font-size:15px; min-height:1.7em; }
+.q { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 18px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+.q p { margin:0; font-size:15.5px; color:var(--soft); line-height:1.6; } .q b { font-size:17px; } .q .pair { display:flex; gap:8px; }
+.src { border-top:1px solid var(--line); padding:12px 0; } .src:first-of-type { border-top:0; padding-top:0; } .src p { margin:4px 0 0; font-size:16px; }
+.tag { display:inline-block; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:0 8px; font-size:14px; margin-right:6px; }
+mark { background:var(--mark); color:inherit; }
+.sources { position:sticky; top:118px; max-height:calc(100vh - 215px); overflow:auto; }
+footer { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); padding:10px 24px; }
+footer div { max-width:1320px; margin:auto; display:flex; gap:10px; align-items:center; } footer .meta { margin:0 auto; }
+#next { background:var(--ink); color:#fff; border-color:var(--ink); }
+@media (max-width:900px) { .two,.article { grid-template-columns:1fr; } .sources { position:static; max-height:none; } .q { grid-template-columns:1fr; } footer .meta { display:none; } #next { margin-left:auto; } main,header,footer { padding-left:14px; padding-right:14px; } }
+</style>
+<header>
+  <div class="bar"><div role="tablist"><button class="tab" role="tab" id="t1"></button> <button class="tab" role="tab" id="t3"></button></div><span id="status" role="status">讀取中</span></div>
+  <div id="dots"></div>
+</header>
+<main id="main"></main>
+<footer><div><button id="prev">上一題</button><span class="meta" id="hint"></span><button id="next">下一題</button></div></footer>
+<script>
+const RULES1 = [
+  ["是", "同一主角、同一行動或結果，48 小時內。例：「武契奇承認敗選」與「Serbia's Vučić concedes defeat」。"],
+  ["是", "同一件事的更新稿、轉載，或以這件事為主體的分析稿。例：「魯拉連任」與「分析：魯拉連任後的三大挑戰」。"],
+  ["不是", "同主題，但是不同行動。例：「微軟優離」與「Skydance 優離」；「蔣萬安競總成立」與「沈伯洋女力後援會」。"],
+  ["不是", "由這件事引起、但主角或行動不同的後續事件。例：「魯拉連任」與「巴西股市重挫」。"],
+  ["不是", "例行數據的不同日期。例：「10/30 台股收盤」與「10/31 台股收盤」。"],
+  ["不是", "預告和實際結果相隔超過 48 小時。例：「下週公布財報」與「財報公布」。"],
+  ["不確定", "摘要空白只有標題，或要靠背景知識才能判斷；寫一句理由。"]];
+const RULES3 = [
+  ["無關來源", "來源列裡有一篇講的不是同一件事。"],
+  ["標題與內文不一", "標題的說法在正文找不到，或說得不一樣。"],
+  ["數字沒有出處", "正文的金額、百分比、人數、比分，在來源的標題、摘要都找不到（日期不算）。"],
+  ["矛盾沒標", "兩個來源的摘要說法不同，正文沒有說明。"],
+  ["譯名不一", "同一個人名在同一篇裡前後兩種寫法。"],
+  ["分版錯", "照分版表，明顯放錯才算。台灣版＝台灣的政治、社會、教育、財經；國際版＝外國新聞（含外國財經）與兩岸；科技版＝科技公司、AI、科學研究。"],
+  ["假多來源", "來源列裡有兩篇標題幾乎一樣（轉載），卻分開列。"]];
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let data, form = "exp1", at = { exp1: 0, exp3: 0 }, queue = Promise.resolve(), waiting = 0, failed = false, timer = null;
+const classes = [1,2,3,4,5,6,7].map(i => "class" + i);
+const reasonKey = f => f === "exp1" ? "一句理由" : "reason";
+const needsReason = (f, a) => (f === "exp1" ? a["判斷"] === "不確定" : classes.some(c => a[c] === "1")) && !a[reasonKey(f)].trim();
+const chosen = (f, a) => f === "exp1" ? !!a["判斷"] : classes.every(c => a[c] !== "");
+const done = (f, a) => chosen(f, a) && !needsReason(f, a);
+
+function save(f = form, i = at[form]) {
+  clearTimeout(timer); timer = null; waiting++;
+  const body = JSON.stringify({ form: f, index: i, answer: data[f][i].answer });
+  status("存檔中");
+  queue = queue.then(async () => {
+    try {
+      const r = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true });
+      if (!r.ok) throw new Error((await r.json()).error);
+      failed = false;
+    } catch (e) { failed = e.message || "連不到表單程式"; }
+    waiting--;
+    if (failed) status("沒有存到（" + failed + "）。請確認表單程式還開著，再點一次答案。", true);
+    else if (!waiting) status("已存檔 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }));
+  });
+  top_();
+}
+function status(text, bad = false) { $("status").textContent = text; $("status").className = bad ? "bad" : ""; }
+function later() { const f = form, i = at[form]; clearTimeout(timer); timer = setTimeout(() => save(f, i), 500); }
+function flush() { if (timer) save(); }
+
+function top_() {
+  for (const [id, f, name] of [["t1", "exp1", "實驗一：同一事件"], ["t3", "exp3", "實驗三：找錯誤"]]) {
+    $(id).textContent = `${name}　${data[f].filter(x => done(f, x.answer)).length}／${data[f].length}`;
+    $(id).setAttribute("aria-selected", form === f);
+  }
+  $("dots").replaceChildren(...data[form].map((x, i) => {
+    const ok = done(form, x.answer);
+    const b = el("button", { textContent: i + 1, className: (ok ? "done " : "") + (i === at[form] ? "now" : ""), onclick: () => go(i) });
+    b.setAttribute("aria-label", `第 ${i + 1} 題${ok ? "，已完成" : "，未完成"}`); return b;
+  }));
+  $("prev").disabled = at[form] === 0;
+  const left = data[form].filter(x => !done(form, x.answer)).length;
+  $("next").textContent = at[form] < data[form].length - 1 ? "下一題" : left ? `到還沒完成的題目（${left}）` : form === "exp1" && data.exp3.some(x => !done("exp3", x.answer)) ? "這份完成，去實驗三" : "完成了";
+}
+function go(i, f = form) {
+  flush();
+  const k = form === "exp1" ? "rules1" : "rules3";
+  if (f === form && localStorage[k] === undefined) localStorage[k] = "0";  // 看過第一題就收起規則，要看再點開
+  form = f; at[f] = Math.max(0, Math.min(i, data[f].length - 1)); render(); scrollTo(0, 0); }
+function next() {
+  if (at[form] < data[form].length - 1) return go(at[form] + 1);
+  const i = data[form].findIndex(x => !done(form, x.answer));
+  if (i >= 0) return go(i);
+  const j = data.exp3.findIndex(x => !done("exp3", x.answer));
+  if (form === "exp1" && j >= 0) return go(j, "exp3");
+  flush();
+  if (data.exp1.every(x => done("exp1", x.answer))) status("兩份都填完了，回到 Claude 說「填好了」就可以。");
+  else go(data.exp1.findIndex(x => !done("exp1", x.answer)), "exp1");
+}
+function reasonBox(a, hint) {
+  const key = reasonKey(form), need = el("div", { className: "need" });
+  const box = el("textarea", { rows: 2, value: a[key], placeholder: hint });
+  box.setAttribute("aria-label", "理由");
+  const check = () => { need.textContent = needsReason(form, a) ? "請補一句理由，這題才算完成。" : ""; };
+  box.oninput = () => { a[key] = box.value; check(); later(); };
+  box.onchange = () => { flush(); };
+  check(); return { node: el("div", {}, box, need), check };
+}
+function toggle(text, on, click, flag = false) { const b = el("button", { textContent: text, onclick: click, className: flag ? "flag" : "" }); b.setAttribute("aria-pressed", on); return b; }
+
+function render() { (form === "exp1" ? render1 : render3)(); top_(); }
+function render1() {
+  const x = data.exp1[at.exp1], a = x.answer;
+  $("hint").textContent = "鍵盤：1 是　2 不是　3 不確定　← → 換題";
+  const hours = Math.abs(new Date(x.items[0].time.replace(" ", "T")) - new Date(x.items[1].time.replace(" ", "T"))) / 36e5;
+  const news = x.items.map((n, i) => el("section", { className: "card" }, el("h3", { textContent: "新聞 " + (i + 1) }), el("h2", { textContent: n.title }),
+    el("div", { className: "meta", textContent: n.time + "（台北時間）" }), el("p", { textContent: n.summary || "（沒有摘要，只有標題）", className: n.summary ? "" : "empty" })));
+  const reason = reasonBox(a, "一句理由（選「不確定」時必填，其他可以不寫）");
+  const row = el("div", { className: "choices" });
+  const draw = () => row.replaceChildren(...["是", "不是", "不確定"].map(v => toggle(v, a["判斷"] === v, () => { a["判斷"] = a["判斷"] === v ? "" : v; draw(); reason.check(); save(); })));
+  draw(); render1.pick = i => row.children[i].click();
+  const rules = el("details", { open: localStorage.rules1 !== "0" }, el("summary", { textContent: "判斷規則" }),
+    el("div", { className: "card rules" }, el("b", { textContent: "同一事件＝同一個主角的同一個具體行動或結果（採嚴格定義）" }),
+      el("ul", {}, ...RULES1.map(([k, t]) => el("li", {}, el("b", { textContent: k + "：" }), t))),
+      "只照規則判斷。不要查網路，也不要先看 grok、agy 的標註或實驗結果。"));
+  rules.firstChild.onclick = () => { localStorage.rules1 = rules.open ? "0" : "1"; };
+  $("main").replaceChildren(el("h1", { textContent: `第 ${at.exp1 + 1} 組：這兩則是同一事件嗎？` }),
+    el("div", { className: "meta", textContent: Number.isFinite(hours) ? `兩則相隔 ${hours.toFixed(1)} 小時` : "" }), rules,
+    el("div", { className: "two" }, ...news), el("section", { className: "card answer" }, el("b", { textContent: "你的判斷" }), row, reason.node));
+}
+function render3() {
+  const x = data.exp3[at.exp3], a = x.answer;
+  $("hint").textContent = "選取正文的字，右邊來源會標出同樣的字　← → 換題";
+  const sources = el("section", { className: "card sources" }, el("h3", { textContent: `來源（${x.sources.length} 則，摘要可能被截斷）` }),
+    ...x.sources.map((s, i) => el("div", { className: "src" }, el("span", { className: "tag", textContent: "S" + (i + 1) }), el("span", { className: "meta", textContent: s.outlet }),
+      el("div", {}, el("b", { className: "find", textContent: s.title })), el("p", { className: s.summary ? "find" : "empty", textContent: s.summary || "（沒有摘要）" }))));
+  const text = el("section", { className: "card", id: "text" }, el("span", { className: "tag", textContent: x.section + "版" }), el("h2", { textContent: x.headline }), ...x.body.map(p => el("p", { textContent: p })));
+  const reason = reasonBox(a, "選了「有」就寫一句：是哪個來源或哪句話");
+  const list = el("div");
+  const draw = () => list.replaceChildren(...RULES3.map(([name, rule], i) => {
+    const c = classes[i], set = v => () => { a[c] = a[c] === v ? "" : v; draw(); reason.check(); save(); };
+    const pair = el("div", { className: "pair" }, toggle("沒有", a[c] === "0", set("0")), toggle("有", a[c] === "1", set("1"), true));
+    pair.setAttribute("role", "group"); pair.setAttribute("aria-label", name);
+    return el("div", { className: "q" }, el("div", {}, el("b", { textContent: `${i + 1}. ${name}` }), el("p", { textContent: rule })), pair);
+  }));
+  draw();
+  const rest = el("button", { textContent: "其餘未選的都填「沒有」", onclick: () => { classes.forEach(c => { if (a[c] === "") a[c] = "0"; }); draw(); reason.check(); save(); } });
+  const rules = el("details", { open: localStorage.rules3 !== "0" }, el("summary", { textContent: "作答前先看" }), el("div", { className: "card rules" }, el("ul", {},
+    ...["只根據畫面上的文字判斷，不要上網查，也不要先看 agy 的計數或實驗結果。",
+      "來源摘要可能被截斷。截斷造成找不到的細節不算錯，但明顯矛盾算錯。",
+      "「同一件事」採嚴格定義：同一個主角的同一個具體行動或結果（48 小時內；更新稿、轉載、以這件事為主體的分析稿算同一事件）。",
+      "同主題但不同行動、由這件事引起但主角或行動不同的後續事件、例行數據的不同日期，都不是同一事件。"].map(t => el("li", { textContent: t })))));
+  rules.firstChild.onclick = () => { localStorage.rules3 = rules.open ? "0" : "1"; };
+  const ask = el("section", { className: "card answer" }, el("b", { textContent: "這篇有沒有下面的錯誤？" }), list, el("div", { className: "choices" }, rest), reason.node);
+  $("main").replaceChildren(el("h1", { textContent: `第 ${at.exp3 + 1} 篇：找出這篇稿子的錯誤` }), rules, el("div", { className: "article" }, el("div", {}, text, ask), sources));
+}
+function highlight() {
+  if (form !== "exp3" || !$("text")) return;
+  const s = getSelection(), word = s.toString().trim();
+  if (!s.rangeCount || !word || !$("text").contains(s.anchorNode)) return;
+  document.querySelectorAll(".find").forEach(n => {
+    const parts = n.textContent.split(word.length <= 40 ? word : "\u0000");
+    n.replaceChildren(...parts.flatMap((p, i) => i ? [el("mark", { textContent: word }), p] : [p]));
+  });
+}
+document.addEventListener("mouseup", () => setTimeout(highlight));
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey || !data) return;
+  if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") go(at[form] - 1);
+  else if (form === "exp1" && "123".includes(e.key)) render1.pick(+e.key - 1);
+});
+addEventListener("pagehide", flush);
+$("prev").onclick = () => go(at[form] - 1); $("next").onclick = next;
+$("t1").onclick = () => go(at.exp1, "exp1"); $("t3").onclick = () => go(at.exp3, "exp3");
+fetch("/api/data").then(r => r.json()).then(d => {
+  data = d;
+  for (const f of ["exp1", "exp3"]) at[f] = Math.max(0, data[f].findIndex(x => !done(f, x.answer)));
+  if (data.exp1.every(x => done("exp1", x.answer))) form = "exp3";
+  status("答案會自動存檔"); render();
+}).catch(() => status("讀不到題目，請確認表單程式還開著，再重新整理。", true));
+</script>
+</html>

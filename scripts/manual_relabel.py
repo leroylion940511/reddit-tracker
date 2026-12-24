@@ -5,7 +5,10 @@
     # 1. 抽樣並產生空白表單（固定種子，重跑結果相同；表單已存在就停，不覆寫）
     uv run python scripts/manual_relabel.py sample
 
-    # 2. 作者本人填完 annotation/manual/ 的兩個 CSV 後，算一致率（加 --write 寫進 docs/eval/）
+    # 2. 作者本人用網頁表單作答（自動存回 annotation/manual/ 的兩個 CSV）
+    python3 scripts/manual_relabel_form.py
+
+    # 3. 填完，算一致率（加 --write 寫進 docs/eval/）
     uv run python scripts/manual_relabel.py agree
     uv run python scripts/manual_relabel.py agree --write
 
