@@ -123,4 +123,4 @@ B 複標 30 組，用討論前的原始答案、「不確定」併成「不是�
 
 - 「C 沒有比 A 好」兩種標準都成立（F1 0.53 對 0.73、0.61 對 0.71，都不顯著）；C 的 Recall 兩種標準下都較低，漏併多這點不受標註規則影響。
 - **錯誤合併率與 Precision 的高低會反過來**：只用 grok 時 C 錯併 2、A 錯併 3，C 的 Precision 0.89 略高於 A 的 0.88。所以不能從這份資料主張「C 比 A 容易錯併」。
-- 人工複標（作者的組員，2026-12-24）test 隨機 20 組的抽樣見 `manual_relabel_sample.md`；與 grok、agy 的一致率由 `scripts/manual_relabel.py agree --annotator <實際填表的人> --write` 寫進 `manual_relabel_results.md`（待作者完成）。
+- 人工複標（作者的組員，2026-12-24）test 隨機 20 組的抽樣見 `manual_relabel_sample.md`；與 grok、agy 的一致率由 `scripts/manual_relabel.py agree --annotator <實際填表的人> --write` 寫進 `manual_relabel_results.md`。
