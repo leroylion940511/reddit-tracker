@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import os
 import re
@@ -121,7 +122,11 @@ def make_server(folder: Path, port: int, key: str | None = None) -> LocalServer:
         timeout = 20
 
         def _send(self, status: int, body: bytes, kind: str) -> None:
+            packed = len(body) > 1000 and "gzip" in (self.headers.get("Accept-Encoding") or "")
+            body = gzip.compress(body) if packed else body  # 免費通道很慢，壓縮後約剩三分之一
             self.send_response(status)
+            if packed:
+                self.send_header("Content-Encoding", "gzip")
             self.send_header("Content-Type", f"{kind}; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
