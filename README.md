@@ -279,7 +279,7 @@ REDDIT_TRACKER_NO_DOTENV=1 uv run python -m pytest -q
 | `scripts/analyze_blind_count.py` | 驗證對照表雜湊後算 P／M 的七類錯誤、每 10 篇主指標、HOLD 敏感度版本與猜組別正確率 |
 | `scripts/exp3_results.py` ＋ `reddit_tracker/eval/exp3.py` | 實驗三結果表：B（agy）原始輸出 `--from-raw DIR` 解析成 `docs/eval/exp3/B_labels.json`，逐期／合計主指標、M−P、exact 符號檢定、各類錯誤、猜組別、逐篇明細；`--write` 寫 `docs/eval/exp3_results.md`（保留手寫分析標記以下） |
 | `scripts/sample_exp2.py` | 實驗二：從 M 組稿固定種子抽 25 篇 |
-| `scripts/manual_relabel_form.py`＋`.html` | 複標的網頁表單：`python3 scripts/manual_relabel_form.py`，只聽本機（手機可經 Tailscale，見腳本說明），點選即存回 `annotation/manual/` 的 CSV |
+| `scripts/manual_relabel_form.py`＋`.html` | 複標的網頁表單：`python3 scripts/manual_relabel_form.py`，只聽本機（手機用 `--public`＋通道，見腳本說明），點選即存回 `annotation/manual/` 的 CSV |
 | `scripts/run_exp2.py` ＋ `reddit_tracker/eval/exp2.py` | 實驗二：查核員全關／只開程式工具／程式＋LLM 三組執行與結果表。`build` 凍結案例、`draft` 產生共用的 v1、`run` 跑三組、`report` 出表；`ablation`／`ablation-report` 是課後補充消融 (c+)；`--work-dir` 指定輸出目錄。不加 `--live` 只重播帳本。設計見 [`docs/eval/EXP2_DESIGN.md`](docs/eval/EXP2_DESIGN.md) |
 | `scripts/exp1_sensitivity.py` | 實驗一敏感度分析：用最終標籤（不一致採 agy）與只用 grok 兩種標準重算 test 結果表；只讀 `docs/eval/cluster_pairs_v1.csv` |
 | `scripts/manual_relabel.py` | 作者人工複標：`sample` 以固定種子抽實驗一 test 20 組、實驗三 20 篇，產生盲表單到 `annotation/manual/`（不覆寫）；`agree [--write]` 算與 grok、agy、最終標籤的一致率與 κ，寫 `docs/eval/manual_relabel_results.md`。不填任何標籤 |

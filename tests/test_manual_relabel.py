@@ -108,19 +108,33 @@ def test_form_page_uses_the_same_rules_as_the_ai_annotators():
     assert table.removeprefix("分版表：").rstrip("。") in page
 
 
-def test_form_server_only_answers_allowed_hosts(tmp_path):
-    server = form.make_server(_forms(tmp_path), 0, ("mac.example.ts.net",))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
+def _ask(server, path="/api/data", body=None, **headers):
+    request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}{path}", data=body, headers=headers)
     try:
-        def status(host):
-            request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/api/data", headers={"Host": host})
-            try:
-                with urllib.request.urlopen(request, timeout=5) as reply:
-                    return reply.status
-            except urllib.error.HTTPError as error:
-                return error.code
+        with urllib.request.urlopen(request, timeout=5) as reply:
+            return reply.status
+    except urllib.error.HTTPError as error:
+        return error.code
 
-        assert [status(h) for h in ("127.0.0.1:1", "mac.example.ts.net:8770", "evil.example")] == [200, 200, 403]
+
+def test_form_server_local_mode_and_public_mode(tmp_path):
+    folder = _forms(tmp_path)
+    key = form.public_key(folder)
+    assert len(key) >= 32 and form.public_key(folder) == key and (folder / ".form_key").stat().st_mode & 0o077 == 0
+    local, public = form.make_server(folder, 0), form.make_server(folder, 0, key)
+    for server in (local, public):
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        assert [_ask(local, Host=h) for h in ("127.0.0.1:1", "evil.example")] == [200, 403]
+        # 公開模式：冒充本機的 Host 也沒用，讀取與存檔都要金鑰
+        assert _ask(public, Host="127.0.0.1") == 403 and _ask(public, Cookie="form_key=wrong") == 403
+        assert _ask(public, "/?k=wrong") == 403 and _ask(public, Cookie=f"form_key={key}") == 200
+        body = json.dumps({"form": "exp1", "index": 0, "answer": {"判斷": "是", "一句理由": ""}}).encode()
+        assert _ask(public, "/api/save", body, **{"Content-Type": "application/json"}) == 403
+        assert form.read_rows(folder / "exp1_manual_20.csv")[1][0]["判斷"] == ""
+        assert _ask(public, "/api/save", body, **{"Content-Type": "application/json", "Cookie": f"form_key={key}"}) == 200
+        assert form.read_rows(folder / "exp1_manual_20.csv")[1][0]["判斷"] == "是"
     finally:
-        server.shutdown()
-        server.server_close()
+        for server in (local, public):
+            server.shutdown()
+            server.server_close()
