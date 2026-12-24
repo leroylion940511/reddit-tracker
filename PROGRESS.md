@@ -62,7 +62,7 @@
 
 - ✅ **報告** `docs/report.md`：新增 1.5 相關研究（AutoGen、MetaGPT、CAMEL、多代理辯論、TDT、FEVER、AIHOT）、表 5-1 實驗設計總覽（原表 5-1～5-4 順移）、5.5 成本換算（11/30–12/21 共 22 期：P 約 0.027、M 約 0.054 美元／期；單價是第三方整理，不是帳單）、實驗三單篇 Fisher p = 0.15 與檢定力、實驗一二的樣本限制、M 組提示詞少新聞規範、版面編輯輸出沒被使用、快取是全域的、協議沒有「通過」訊息。圖 2-2～2-5 截圖補齊，圖 2-1 重排成印得清楚的版面。
 - ✅ **更正兩個查證結果**：(1)「同一篇最多 2 則 CHALLENGE」是錯的，上限以同一串 `correlation_id` 計；16038、48567 各有 3 則、分屬兩串。(2) 這兩篇停在「有異議」是因為 v3 又寫回「1 時 04 分」「1 時 02 分」被數字檢查誤報，不是附件推測的文稿編輯流程問題。
-- ✅ **可繳交的 PDF**：`uv run --with pypdf python scripts/build_report_pdf.py --out site/report-draft` → `專題報告.pdf`（封面、中英文摘要、目錄與圖表目錄帶頁碼；34 頁，逐頁看過）。封面個資在 `site/report-draft/cover.json`（不進 git）；還沒填的〔…〕會列在最後，定稿前應為 0。沒有找到資工系專用的格式範本，用的是通用格式。
+- ✅ **可繳交的 PDF**：`uv run --with pypdf python scripts/build_report_pdf.py --out site/report-draft` → `專題報告.pdf`（封面、中英文摘要、目錄與圖表目錄帶頁碼；36 頁）。封面個資在 `site/report-draft/cover.json`（不進 git）；還沒填的〔…〕會列在最後，定稿前應為 0。沒有找到資工系專用的格式範本，用的是通用格式。
 - ✅ `docs/presentation/oral_prep.md` 補到 20 題；`docs/demo_script.md`、`docs/demo_slides.md` 對齊報告。
 - ✅ 執行成果報告另存修訂版 `site/report-draft/執行成果報告_修訂版_2026-12-24.md`（原檔沒動）；給老師的回覆草稿 `site/report-draft/回覆老師.md`（不進 git，沒有寄出）。
 - ✅ 12/22、12/23、12/24 三期報紙都有「未經人工審核」（12/21 那期沒有），刊出聲明確認生效。
