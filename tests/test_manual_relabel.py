@@ -99,5 +99,7 @@ def test_form_page_uses_the_same_rules_as_the_ai_annotators():
             assert line.split("：", 1)[1] in page
     for line in mr.EXP3_RULES.splitlines():
         if line.startswith("| ") and line[2].isdigit():
-            name, rule = [cell.strip().replace("**", "") for cell in line.split("|")[2:4]]
+            name, rule = [cell.strip().replace("**", "").replace("下面的", "") for cell in line.split("|")[2:4]]
             assert name in page and rule.split("。")[0].split("，明顯")[0].split("（")[0] in page
+    table = next(line for line in mr.EXP3_RULES.splitlines() if line.startswith("分版表："))
+    assert table.removeprefix("分版表：").rstrip("。") in page
