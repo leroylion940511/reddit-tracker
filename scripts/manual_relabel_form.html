@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>人工複標</title>
 <style>
 :root { --ink:#1d2430; --soft:#5b6472; --line:#d9dee5; --bg:#f4f6f8; --card:#fff; --blue:#1f5fa8; --blue-bg:#e6eff9; --red:#a8321f; --red-bg:#fbe9e5; --mark:#ffe58a; }
@@ -39,7 +39,8 @@ mark { background:var(--mark); color:inherit; }
 footer { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid var(--line); padding:10px 24px; }
 footer div { max-width:1320px; margin:auto; display:flex; gap:10px; align-items:center; } footer .meta { margin:0 auto; }
 #next { background:var(--ink); color:#fff; border-color:var(--ink); }
-@media (max-width:900px) { .two,.article { grid-template-columns:1fr; } .sources { position:static; max-height:none; } .q { grid-template-columns:1fr; } footer .meta { display:none; } #next { margin-left:auto; } main,header,footer { padding-left:14px; padding-right:14px; } }
+@media (max-width:900px) { .two,.article { grid-template-columns:minmax(0,1fr); } .article > div { display:contents; } #text { order:1; } .sources { order:2; } .article .answer { order:3; margin-top:0; } .sources { position:static; max-height:none; } .q { grid-template-columns:1fr; } footer .meta { display:none; } #next { margin-left:auto; } main,header,footer { padding-left:14px; padding-right:14px; } }
+@media (max-width:600px) { header { padding-top:8px; padding-bottom:8px; } .bar { gap:6px; } .tab { padding:5px 9px; font-size:14px; } .long { display:none; } #status { margin:0; font-size:13px; } #dots { flex-wrap:nowrap; overflow-x:auto; margin-top:6px; padding:3px 2px; } #dots button { flex:none; width:38px; height:34px; } h1 { font-size:19px; } h2 { font-size:19px; } .card { padding:14px 16px; } .choices button { flex:1; min-width:0; padding:12px 6px; } .q .pair button { flex:1; padding:10px; } footer { padding-bottom:max(10px,env(safe-area-inset-bottom)); } }
 </style>
 <header>
   <div class="bar"><div role="tablist"><button class="tab" role="tab" id="t1"></button> <button class="tab" role="tab" id="t3"></button></div><span id="status" role="status">讀取中</span></div>
@@ -94,8 +95,8 @@ function later() { const f = form, i = at[form]; clearTimeout(timer); timer = se
 function flush() { if (timer) save(); }
 
 function top_() {
-  for (const [id, f, name] of [["t1", "exp1", "實驗一：同一事件"], ["t3", "exp3", "實驗三：找錯誤"]]) {
-    $(id).textContent = `${name}　${data[f].filter(x => done(f, x.answer)).length}／${data[f].length}`;
+  for (const [id, f, name] of [["t1", "exp1", ["實驗一", "：同一事件"]], ["t3", "exp3", ["實驗三", "：找錯誤"]]]) {
+    $(id).replaceChildren(name[0], el("span", { className: "long", textContent: name[1] }), `　${data[f].filter(x => done(f, x.answer)).length}／${data[f].length}`);
     $(id).setAttribute("aria-selected", form === f);
   }
   $("dots").replaceChildren(...data[form].map((x, i) => {
@@ -103,6 +104,7 @@ function top_() {
     const b = el("button", { textContent: i + 1, className: (ok ? "done " : "") + (i === at[form] ? "now" : ""), onclick: () => go(i) });
     b.setAttribute("aria-label", `第 ${i + 1} 題${ok ? "，已完成" : "，未完成"}`); return b;
   }));
+  const now = document.querySelector("#dots .now"); $("dots").scrollLeft = now.offsetLeft - $("dots").clientWidth / 2;
   $("prev").disabled = at[form] === 0;
   const left = data[form].filter(x => !done(form, x.answer)).length;
   $("next").textContent = at[form] < data[form].length - 1 ? "下一題" : left ? `到還沒完成的題目（${left}）` : form === "exp1" && data.exp3.some(x => !done("exp3", x.answer)) ? "這份完成，去實驗三" : "完成了";
@@ -188,7 +190,16 @@ function highlight() {
     n.replaceChildren(...parts.flatMap((p, i) => i ? [el("mark", { textContent: word }), p] : [p]));
   });
 }
-document.addEventListener("mouseup", () => setTimeout(highlight));
+let marking = null;
+document.addEventListener("selectionchange", () => { clearTimeout(marking); marking = setTimeout(highlight, 250); });
+// 換裝置填：回到這一頁時先抓最新答案
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !data || timer || waiting || failed) return;
+  try {
+    const fresh = await (await fetch("/api/data")).json();
+    if (!timer && !waiting && JSON.stringify(fresh) !== JSON.stringify(data)) { data = fresh; render(); }
+  } catch { status("連不到表單程式，請確認電腦上的程式還開著。", true); }
+});
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey || !data) return;
   if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") go(at[form] - 1);

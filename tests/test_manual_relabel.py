@@ -3,6 +3,9 @@
 import csv
 import importlib.util
 import json
+import threading
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,3 +106,21 @@ def test_form_page_uses_the_same_rules_as_the_ai_annotators():
             assert name in page and rule.split("。")[0].split("，明顯")[0].split("（")[0] in page
     table = next(line for line in mr.EXP3_RULES.splitlines() if line.startswith("分版表："))
     assert table.removeprefix("分版表：").rstrip("。") in page
+
+
+def test_form_server_only_answers_allowed_hosts(tmp_path):
+    server = form.make_server(_forms(tmp_path), 0, ("mac.example.ts.net",))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        def status(host):
+            request = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/api/data", headers={"Host": host})
+            try:
+                with urllib.request.urlopen(request, timeout=5) as reply:
+                    return reply.status
+            except urllib.error.HTTPError as error:
+                return error.code
+
+        assert [status(h) for h in ("127.0.0.1:1", "mac.example.ts.net:8770", "evil.example")] == [200, 200, 403]
+    finally:
+        server.shutdown()
+        server.server_close()

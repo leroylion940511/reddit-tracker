@@ -2,6 +2,9 @@
 
     python3 scripts/manual_relabel_form.py          # 開 http://127.0.0.1:8770/，Ctrl+C 結束
 
+手機要填時，用 Tailscale 把本機埠轉給自己的裝置（不公開到網際網路），再加 `--host <這台的 ts.net 名稱>`：
+    tailscale serve --bg --http=8770 http://127.0.0.1:8770      # 關掉：tailscale serve --http=8770 off
+
 只聽本機、不連網、不呼叫模型，也不讀 grok、agy 的標註：畫面上只有規則、題目與作者自己的答案。
 每次點選就存檔，關掉再開會接著上次的進度。填完用 `scripts/manual_relabel.py agree` 算一致率。
 """
@@ -97,7 +100,8 @@ class LocalServer(ThreadingHTTPServer):
         self.server_name, self.server_port = self.server_address[:2]
 
 
-def make_server(folder: Path, port: int) -> LocalServer:
+def make_server(folder: Path, port: int, hosts: tuple[str, ...] = ()) -> LocalServer:
+    allowed = {"127.0.0.1", "localhost", *hosts}
     lock = threading.Lock()
 
     class Handler(BaseHTTPRequestHandler):
@@ -113,12 +117,12 @@ def make_server(folder: Path, port: int) -> LocalServer:
             self._send(status, json.dumps(data, ensure_ascii=False).encode(), "application/json")
 
         def _local(self) -> bool:
-            host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
-            return host in ("127.0.0.1", "localhost")
+            host = (self.headers.get("Host") or "").split(":")[0].lower()
+            return host in allowed
 
         def do_GET(self) -> None:
             if not self._local():
-                self._json(403, {"error": "只開放本機"})
+                self._json(403, {"error": "不接受這個主機名稱"})
             elif self.path == "/":
                 self._send(200, PAGE.read_bytes(), "text/html")
             elif self.path == "/api/data":
@@ -152,10 +156,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--folder", type=Path, default=ROOT / "annotation" / "manual")
     parser.add_argument("--port", type=int, default=8770)
+    parser.add_argument("--host", action="append", default=[], help="另外接受的主機名稱（Tailscale 轉接用，可重複）")
     parser.add_argument("--no-open", action="store_true", help="不要自動開瀏覽器")
     args = parser.parse_args()
     load(args.folder)  # 表單缺檔或壞掉就先停在這裡
-    server = make_server(args.folder, args.port)
+    server = make_server(args.folder, args.port, tuple(args.host))
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"複標表單：{url}（Ctrl+C 結束，答案會自動存檔）", flush=True)
     if not args.no_open:
