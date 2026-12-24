@@ -4,7 +4,7 @@
 
 手機要填時加 `--public`，再用通道把本機埠接到公網（網址每次不同）：
     python3 scripts/manual_relabel_form.py --public
-    ssh -F /dev/null -o PubkeyAuthentication=no -R 80:127.0.0.1:8770 nokey@localhost.run
+    ssh -F /dev/null -p 443 -o PubkeyAuthentication=no -R 0:127.0.0.1:8770 a.pinggy.io   # 免費版 60 分鐘
 `--public` 時每個請求都要金鑰：第一次開 `<通道網址>/?k=<金鑰>`，之後靠 cookie。金鑰存在表單資料夾的
 `.form_key`（不進 git），刪掉檔案再重啟就換一把。
 
