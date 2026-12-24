@@ -1,16 +1,16 @@
-"""作者本人人工複標（2026-12-21 指導老師審查條件）：實驗一 test 隨機 20 組、實驗三隨機 20 篇。
+"""人工複標（2026-12-21 指導老師審查條件）：實驗一 test 隨機 20 組、實驗三隨機 20 篇。
 
 只做抽樣與算術：不碰 DB、不呼叫 LLM、不改實驗一～三任何結果檔。
 
     # 1. 抽樣並產生空白表單（固定種子，重跑結果相同；表單已存在就停，不覆寫）
     uv run python scripts/manual_relabel.py sample
 
-    # 2. 作者本人用網頁表單作答（自動存回 annotation/manual/ 的兩個 CSV）
+    # 2. 複標者用網頁表單作答（自動存回 annotation/manual/ 的兩個 CSV）
     python3 scripts/manual_relabel_form.py
 
     # 3. 填完，算一致率（加 --write 寫進 docs/eval/）
-    uv run python scripts/manual_relabel.py agree
-    uv run python scripts/manual_relabel.py agree --write
+    uv run python scripts/manual_relabel.py agree --annotator 作者的組員
+    uv run python scripts/manual_relabel.py agree --annotator 作者的組員 --write
 
 表單是盲的：實驗一只給標題、摘要、時間，不給方法 A／C 的判斷與 grok、agy 的標籤；
 實驗三沿用盲計稿原文（沒有組別），不給 agy 的計數。表單放在 `annotation/manual/`（不進 git）；
@@ -141,11 +141,11 @@ def cmd_sample(args) -> int:
 
     manifest = ROOT / "docs" / "eval" / "manual_relabel_sample.md"
     manifest.write_text("\n".join([
-        "# 作者人工複標的抽樣清單",
+        "# 人工複標的抽樣清單",
         "",
-        "2026-12-21 指導老師審查回覆的條件：發表前由作者本人人工複標實驗一 test 隨機 20 組、實驗三隨機 20 篇，",
-        "報告寫出與 grok／agy 的一致率。本檔只記抽到哪些、怎麼抽；表單與作者的答案在 `annotation/manual/`（不進 git），",
-        "一致率由 `scripts/manual_relabel.py agree --write` 寫進 `manual_relabel_results.md`。",
+        "2026-12-21 指導老師審查回覆的條件：發表前由學生本人或另一位同學人工複標實驗一 test 隨機 20 組、實驗三隨機 20 篇，",
+        "報告寫出與 grok／agy 的一致率（實際由作者的組員填寫，2026-12-24）。本檔只記抽到哪些、怎麼抽；表單與答案在 `annotation/manual/`（不進 git），",
+        "一致率由 `scripts/manual_relabel.py agree --annotator <實際填表的人> --write` 寫進 `manual_relabel_results.md`。",
         "",
         f"- 種子：`{SEED}`（實驗一）、`{SEED + 3}`（實驗三）；`scripts/manual_relabel.py sample` 重跑結果相同。",
         "- 實驗一：`cluster_pairs_v1.csv` 的 test 50 組依 pair_id 排序後簡單隨機抽 20 組（不分層）。",
@@ -195,7 +195,7 @@ def agree_exp3(labels: dict, manual: list[dict]) -> list[str]:
             if row[c].strip() not in ("0", "1"):
                 raise SystemExit(f"實驗三 {row['key']} 的 {c} 只能填 0 或 1（現在是 {row[c]!r}）")
     lines = ["## 實驗三（20 篇，逐篇逐類 0／1）", "",
-             "| 類別 | 作者填 1 | agy 填 1 | 一致篇數 | 一致率 | Cohen's κ |",
+             "| 類別 | 複標者填 1 | agy 填 1 | 一致篇數 | 一致率 | Cohen's κ |",
              "| --- | ---: | ---: | ---: | ---: | ---: |"]
     pooled_me, pooled_b = [], []
     for c in CLASSES:
@@ -222,7 +222,7 @@ def agree_exp3(labels: dict, manual: list[dict]) -> list[str]:
         f"| **1–5 合併（主指標）** | {pooled_me.count('1')} | {pooled_b.count('1')} | {same}／{len(pooled_me)} 格 | "
         f"{same / len(pooled_me):.2f} | {'—' if kappa is None else f'{kappa:.2f}'} |",
         "",
-        f"第 1–5 類錯誤總數：作者 {sum(totals_me)}、agy {sum(totals_b)}；"
+        f"第 1–5 類錯誤總數：複標者 {sum(totals_me)}、agy {sum(totals_b)}；"
         f"逐篇總數完全相同 {sum(a == b for a, b in zip(totals_me, totals_b))}／{len(manual)} 篇。",
         "",
     ]
@@ -233,8 +233,8 @@ def cmd_agree(args) -> int:
     out = Path(args.annotation_dir) / "manual"
     pairs = _read_csv(ROOT / "docs" / "eval" / "cluster_pairs_v1.csv")
     labels = json.loads((ROOT / "docs" / "eval" / "exp3" / "B_labels.json").read_text(encoding="utf-8"))
-    report = ["# 作者人工複標與 AI 標註的一致率", "",
-              "表單與抽樣見 `manual_relabel_sample.md`。複標者：作者本人（人工）。實驗一～三的正式結果不因本檔修改。", ""]
+    report = ["# 人工複標與 AI 標註的一致率", "",
+              f"表單與抽樣見 `manual_relabel_sample.md`。複標者：{args.annotator}（人工，1 人）。實驗一～三的正式結果不因本檔修改。", ""]
     report += agree_exp1(pairs, _read_csv(out / "exp1_manual_20.csv"))
     report += agree_exp3(labels, _read_csv(out / "exp3_manual_20.csv"))
     text = "\n".join(report)
@@ -251,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     sample = sub.add_parser("sample")
     sample.add_argument("--force", action="store_true")
     agree = sub.add_parser("agree")
+    agree.add_argument("--annotator", required=True, help="實際填表的人，照實寫，例如「作者本人」「作者的組員」")
     agree.add_argument("--write", action="store_true")
     args = parser.parse_args(argv)
     return cmd_sample(args) if args.cmd == "sample" else cmd_agree(args)

@@ -282,7 +282,7 @@ REDDIT_TRACKER_NO_DOTENV=1 uv run python -m pytest -q
 | `scripts/manual_relabel_form.py`＋`.html` | 複標的網頁表單：`python3 scripts/manual_relabel_form.py`，只聽本機（手機用 `--public`＋通道，見腳本說明），點選即存回 `annotation/manual/` 的 CSV |
 | `scripts/run_exp2.py` ＋ `reddit_tracker/eval/exp2.py` | 實驗二：查核員全關／只開程式工具／程式＋LLM 三組執行與結果表。`build` 凍結案例、`draft` 產生共用的 v1、`run` 跑三組、`report` 出表；`ablation`／`ablation-report` 是課後補充消融 (c+)；`--work-dir` 指定輸出目錄。不加 `--live` 只重播帳本。設計見 [`docs/eval/EXP2_DESIGN.md`](docs/eval/EXP2_DESIGN.md) |
 | `scripts/exp1_sensitivity.py` | 實驗一敏感度分析：用最終標籤（不一致採 agy）與只用 grok 兩種標準重算 test 結果表；只讀 `docs/eval/cluster_pairs_v1.csv` |
-| `scripts/manual_relabel.py` | 作者人工複標：`sample` 以固定種子抽實驗一 test 20 組、實驗三 20 篇，產生盲表單到 `annotation/manual/`（不覆寫）；`agree [--write]` 算與 grok、agy、最終標籤的一致率與 κ，寫 `docs/eval/manual_relabel_results.md`。不填任何標籤 |
+| `scripts/manual_relabel.py` | 人工複標：`sample` 以固定種子抽實驗一 test 20 組、實驗三 20 篇，產生盲表單到 `annotation/manual/`（不覆寫）；`agree --annotator <實際填表的人> [--write]` 算與 grok、agy、最終標籤的一致率與 κ，寫 `docs/eval/manual_relabel_results.md`。不填任何標籤 |
 | `scripts/compare_number_check.py <db>` | 唯讀比較數字核對 V1／V2 在所有 MAS 稿件版本上的點名；「V2 少點名」是至少少一個數字，摘要另印完全不再被點名的版數 |
 | `scripts/trial_metrics.py` | 試刊逐期指標表（呼叫數、耗時、訊息、重複主稿候選） |
 | `scripts/exp3_evidence_gap.py` | 重建 P、M 兩組證據包，比對差異來自哪個參數 |

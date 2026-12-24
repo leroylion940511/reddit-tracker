@@ -394,7 +394,9 @@ The system has published every day since 27 October 2026: 56 editions through 21
 
 兩個標準只差 7 組（T106、T120、T174、T294、T301、T712、T807）。「C 沒有比 A 好」在兩種標準下都成立（F1 0.61 對 0.71，差異仍不顯著），但**錯誤合併率的高低會反過來**：用最終標籤時 C 錯併稍多（6 對 5），只用 grok 時 C 較少（2 對 3），Precision 也變成 C 0.89、A 0.88。所以本報告不主張「C 比 A 容易錯併」或相反，只主張 C 的漏併較多（兩種標準下 C 的 Recall 都較低）。
 
-**作者人工複標（待完成）。** 2026 年 12 月 21 日指導老師審查的條件是：發表前由作者本人人工複標測試集隨機 20 組，並寫出與 grok、agy 的一致率。抽到的配對與種子見 `docs/eval/manual_relabel_sample.md`，一致率由 `scripts/manual_relabel.py agree --write` 產生；〔結果待作者完成後填入〕。
+**人工複標。** 指導老師 2026 年 12 月 21 日的審查條件是：發表前由學生本人或另一位同學人工複標測試集隨機 20 組，並寫出與 grok、agy 的一致率。複標由作者的組員 1 人在 12 月 24 日完成，不是作者本人；表單不顯示 grok、agy 的答案。與 grok 一致 18/20（0.90，κ = 0.73）；其中 9 組有 agy 的標籤，與 agy 一致 3/9（0.33，κ = 0.07）；與最終標籤一致 13/20（0.65，κ = 0.30）。
+
+抽到的 20 組裡有 5 組是 grok 判「是」、agy 判「不是」（T106、T174、T294、T301、T807），**複標者 5 組都判「是」，與 grok 相同**。所以這次複標不支持「不一致時一律採 agy」這條規則，表 5-3 只用 grok 的結果更需要一起看。最終標籤與主分析在複標前已經凍結，沒有因此修改；「C 沒有比 A 好」在兩種標準下都成立，不受影響。樣本只有 20 組、複標者只有 1 人，不能當成標準答案。抽樣清單見 `docs/eval/manual_relabel_sample.md`，結果見 `docs/eval/manual_relabel_results.md`。
 
 ### 5.2 實驗二：查核員開與關
 
@@ -438,7 +440,9 @@ The system has published every day since 27 October 2026: 56 editions through 21
 | 模型呼叫（7 期） | 35 | 210（6.0 倍） |
 | 模型耗時（7 期） | 777 秒 | 1,783 秒（2.3 倍） |
 
-逐期 M−P：−7.5、−7.5、+2.5、−7.5、+12.5、+2.5、−7.5（4 期 M 較少、3 期 M 較多），exact 符號檢定 [15] p = 1。7 期沒有降級日，抽樣的 M 稿沒有 HOLD，兩個敏感度版本都與主分析相同。盲計者另外猜每篇是哪一組：56 篇中 18 篇填「不知道」，有猜的 38 篇（猜 P 20、猜 M 18）猜對 16 篇（0.42），看不出盲化失效。盲計由 agy 完成；依指導老師審查的條件，作者本人另外人工複標隨機 20 篇（清單見 `docs/eval/manual_relabel_sample.md`），〔與 agy 的一致率待作者完成後填入〕。
+逐期 M−P：−7.5、−7.5、+2.5、−7.5、+12.5、+2.5、−7.5（4 期 M 較少、3 期 M 較多），exact 符號檢定 [15] p = 1。7 期沒有降級日，抽樣的 M 稿沒有 HOLD，兩個敏感度版本都與主分析相同。盲計者另外猜每篇是哪一組：56 篇中 18 篇填「不知道」，有猜的 38 篇（猜 P 20、猜 M 18）猜對 16 篇（0.42），看不出盲化失效。盲計由 agy 完成。
+
+**人工複標。** 依指導老師審查的條件，作者的組員 1 人另外人工複標隨機 20 篇，表單不顯示 agy 的計數。第 1–5 類錯誤逐篇逐類比對，100 格有 94 格相同（0.94），但 **κ = −0.02**：相同的格子全部是兩邊都填「沒有錯」。複標者只找到 1 個錯誤、agy 找到 5 個，**沒有一個是同一個錯誤**；逐篇錯誤總數相同的有 15/20 篇。所以 0.94 不能解讀成「agy 的盲計可靠」，兩邊對「什麼算錯」的判斷並不一致，每千字錯誤數的絕對值要保守看待。各類別的數字見 `docs/eval/manual_relabel_results.md`。
 
 **以單篇為單位的輔助比較。** 至少有一個第 1–5 類錯誤的稿，P 是 12/28、M 是 6/28，Fisher 精確檢定 [15] 雙尾 p = 0.15，仍不顯著。這是看過結果後才加的分析，而且同一期、同一篇的來源並不獨立，只供參考。
 
@@ -480,7 +484,7 @@ The system has published every day since 27 October 2026: 56 editions through 21
 
 ### 6.1 標註與評估的限制
 
-- **沒有人類標註者。** 手冊要求標註與錯誤計數由人完成、不能用 LLM 代做。實際上實驗一由 grok 與 agy 標註、實驗二的正常稿由 grok 挑選、實驗三由 agy 盲計，每項只跑一次。**指導老師 2026 年 12 月 21 日的審查回覆有條件接受**：發表前由作者本人人工複標實驗一測試集隨機 20 組、實驗三隨機 20 篇，報告寫出與 grok／agy 的一致率（見 5.1、5.3；〔結果待填〕）。標註當時作者沒有事先詢問老師，也沒有取得同意。這三個實驗的數字只能說是「AI 標註下的結果」。
+- **正式標註沒有人類標註者。** 手冊要求標註與錯誤計數由人完成、不能用 LLM 代做。實際上實驗一由 grok 與 agy 標註、實驗二的正常稿由 grok 挑選、實驗三由 agy 盲計，每項只跑一次。**指導老師 2026 年 12 月 21 日的審查回覆有條件接受**：發表前由學生本人或另一位同學人工複標實驗一測試集隨機 20 組、實驗三隨機 20 篇，報告寫出與 grok／agy 的一致率。複標由作者的組員完成：實驗一與 grok 一致 18/20、與 agy 一致 3/9；實驗三第 1–5 類有 94/100 格相同，但 κ = −0.02，雙方找到的錯誤沒有重疊（見 5.1、5.3）。複標者只有 1 人，40 題約半小時填完，也沒有第二人核對，只能看出 AI 標註和人的判斷差多少，不能取代正式的人工標註。標註當時作者沒有事先詢問老師，也沒有取得同意。這三個實驗的數字只能說是「AI 標註下的結果」。
 - **實驗一的裁決規則偏向「不是」**：grok 與 agy 不一致時一律採 agy，9 組全部因此判成「不是」。只用 grok 重算時，「C 沒有比 A 好」不變，但錯誤合併率的高低會反過來（表 5-3）。
 - 標註工具、審核者（作者本人）都不是獨立第三方。系統、標註工具與分析文字全都是語言模型，可能有相同的盲點。11 月 29 日起線上改用 Gemini，之後若再用 agy 標註，評估者與被評估者可能同屬一個模型家族，需要換標註工具或改由人標註。
 - **樣本小**：測試集 50 組、保留集 5 篇、試刊 7 期盲計 56 篇，信賴區間寬；沒有任何一個差異達統計顯著。
@@ -533,7 +537,7 @@ The system has published every day since 27 October 2026: 56 editions through 21
 | 實驗標註 | grok CLI、agy CLI（見 6.1） |
 | 實驗分析與重複主稿認定 | Claude（實驗二的分析文字、實驗三 7 對重複候選的認定） |
 | 文件與本報告文字 | Claude 依程式、資料庫與實驗結果撰寫；作者決定方向、開關與是否上線。6.5 由作者本人撰寫 |
-| 作者人工複標 | 不使用 AI：作者本人判讀，腳本只負責抽樣與計算一致率 |
+| 人工複標 | 由作者的組員填寫；抽樣、網頁表單與一致率計算的程式由 Claude 撰寫 |
 
 ### 6.5 作者的工作與心得
 
@@ -594,7 +598,7 @@ The system has published every day since 27 October 2026: 56 editions through 21
 | 實驗三結果 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/exp3_results.md |
 | 實驗設計 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/EXP1_SAMPLING.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/EXP2_DESIGN.md |
 | 數字檢查 V2 驗證 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/number_check_v2_validation.md |
-| 作者人工複標的抽樣與一致率 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/manual_relabel_sample.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/scripts/manual_relabel.py |
+| 人工複標的抽樣與一致率 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/manual_relabel_sample.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/docs/eval/manual_relabel_results.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/scripts/manual_relabel.py |
 | 系統規格 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/v5/COLLECTION.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/docs/v5/CLUSTERING.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/docs/v5/DAILY_EDITION.md |
 | 執行手冊與改編紀錄 | https://github.com/leroylion940511/reddit-tracker/blob/main/docs/HANDBOOK_2026-10-28.md ；https://github.com/leroylion940511/reddit-tracker/blob/main/docs/HANDBOOK_ADAPTATION.md |
 | 指令與設定 | https://github.com/leroylion940511/reddit-tracker/blob/main/README.md |

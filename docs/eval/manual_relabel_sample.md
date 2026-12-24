@@ -1,8 +1,8 @@
-# 作者人工複標的抽樣清單
+# 人工複標的抽樣清單
 
-2026-12-21 指導老師審查回覆的條件：發表前由作者本人人工複標實驗一 test 隨機 20 組、實驗三隨機 20 篇，
-報告寫出與 grok／agy 的一致率。本檔只記抽到哪些、怎麼抽；表單與作者的答案在 `annotation/manual/`（不進 git），
-一致率由 `scripts/manual_relabel.py agree --write` 寫進 `manual_relabel_results.md`。
+2026-12-21 指導老師審查回覆的條件：發表前由學生本人或另一位同學人工複標實驗一 test 隨機 20 組、實驗三隨機 20 篇，
+報告寫出與 grok／agy 的一致率（實際由作者的組員填寫，2026-12-24）。本檔只記抽到哪些、怎麼抽；表單與答案在 `annotation/manual/`（不進 git），
+一致率由 `scripts/manual_relabel.py agree --annotator <實際填表的人> --write` 寫進 `manual_relabel_results.md`。
 
 - 種子：`20261221`（實驗一）、`20261224`（實驗三）；`scripts/manual_relabel.py sample` 重跑結果相同。
 - 實驗一：`cluster_pairs_v1.csv` 的 test 50 組依 pair_id 排序後簡單隨機抽 20 組（不分層）。

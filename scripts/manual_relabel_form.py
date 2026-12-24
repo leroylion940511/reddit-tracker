@@ -10,7 +10,7 @@
 每次存檔另外記一行到 `.history.jsonl`，答案被改掉時可以對回來。
 
 程式本身只聽本機、不呼叫模型，也不讀 grok、agy 的標註：畫面上只有規則、題目與作者自己的答案。
-每次點選就存檔，關掉再開會接著上次的進度。填完用 `scripts/manual_relabel.py agree` 算一致率。
+每次點選就存檔，關掉再開會接著上次的進度。填完用 `scripts/manual_relabel.py agree --annotator <實際填表的人>` 算一致率。
 """
 
 from __future__ import annotations

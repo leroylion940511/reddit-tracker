@@ -1,4 +1,4 @@
-"""作者人工複標的抽樣與切稿（scripts/manual_relabel.py）。"""
+"""人工複標的抽樣與切稿（scripts/manual_relabel.py）。"""
 
 import csv
 import importlib.util
