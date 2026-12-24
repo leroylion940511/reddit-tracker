@@ -234,7 +234,7 @@ def cmd_agree(args) -> int:
     pairs = _read_csv(ROOT / "docs" / "eval" / "cluster_pairs_v1.csv")
     labels = json.loads((ROOT / "docs" / "eval" / "exp3" / "B_labels.json").read_text(encoding="utf-8"))
     report = ["# 人工複標與 AI 標註的一致率", "",
-              f"表單與抽樣見 `manual_relabel_sample.md`。複標者：{args.annotator}（人工，每題一份答案）。實驗一～三的正式結果不因本檔修改。", ""]
+              f"表單與抽樣見 `manual_relabel_sample.md`。複標者：{args.annotator}（人工，1 人）。實驗一～三的正式結果不因本檔修改。", ""]
     report += agree_exp1(pairs, _read_csv(out / "exp1_manual_20.csv"))
     report += agree_exp3(labels, _read_csv(out / "exp3_manual_20.csv"))
     text = "\n".join(report)
