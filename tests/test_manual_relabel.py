@@ -122,7 +122,8 @@ def test_form_server_local_mode_and_public_mode(tmp_path):
     key = form.public_key(folder)
     assert len(key) >= 32 and form.public_key(folder) == key and (folder / ".form_key").stat().st_mode & 0o077 == 0
     local, public = form.make_server(folder, 0), form.make_server(folder, 0, key)
-    for server in (local, public):
+    anyone = form.make_server(folder, 0, open_access=True)
+    for server in (local, public, anyone):
         threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         assert [_ask(local, Host=h) for h in ("127.0.0.1:1", "evil.example")] == [200, 403]
@@ -134,7 +135,9 @@ def test_form_server_local_mode_and_public_mode(tmp_path):
         assert form.read_rows(folder / "exp1_manual_20.csv")[1][0]["判斷"] == ""
         assert _ask(public, "/api/save", body, **{"Content-Type": "application/json", "Cookie": f"form_key={key}"}) == 200
         assert form.read_rows(folder / "exp1_manual_20.csv")[1][0]["判斷"] == "是"
+        assert len((folder / ".history.jsonl").read_text(encoding="utf-8").splitlines()) == 1
+        assert _ask(anyone, Host="tunnel.example") == 200
     finally:
-        for server in (local, public):
+        for server in (local, public, anyone):
             server.shutdown()
             server.server_close()
