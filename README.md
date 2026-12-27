@@ -354,4 +354,4 @@ docs/                    規格、手冊、報告、簡報、實驗結果、週�
 
 - 目前狀態、佇列與下一步：[`PROGRESS.md`](PROGRESS.md)「線上現況」與「時程與下一步」。
 - 專題發表 2027-01-08（申請單 2026-12-16 截止）。實驗一、二、三與七日試刊（11/09–11/15）已完成，結果見 `docs/eval/`；凍結 tag：`gate-1108`、`gate-1115`、`exp1-frozen`、`final-1120`。
-- 手冊步驟的實作、改編與尚待老師確認的事：[`docs/HANDBOOK_ADAPTATION.md`](docs/HANDBOOK_ADAPTATION.md)、[`docs/report.md`](docs/report.md) 第六章。
+- 手冊步驟的實作、改編與尚待老師確認的事：[`docs/HANDBOOK_ADAPTATION.md`](docs/HANDBOOK_ADAPTATION.md)、[`docs/report.md`](docs/report.md) 第五章與附錄 E。

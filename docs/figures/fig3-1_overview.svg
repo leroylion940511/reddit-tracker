@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" width="900" height="760">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="10" y="10" width="880" height="160" rx="8" fill="#f3f3f3" stroke="#aaa" stroke-width="1.2"/>
+<text x="24" y="36" font-size="18" text-anchor="start" font-weight="600" fill="#555" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">收集與聚合（每 15 分鐘）</text>
+<rect x="30" y="55" width="240" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="150.0" y="82.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">① 來源登錄表</text>
+<text x="150.0" y="109.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">104 個啟用來源</text>
+<text x="150.0" y="135.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">RSS、本機 RSSHub</text>
+<rect x="330" y="55" width="240" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="450.0" y="82.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">② 收集</text>
+<text x="450.0" y="109.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">正規化、去重、標轉載</text>
+<text x="450.0" y="135.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">source_items</text>
+<rect x="630" y="55" width="240" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="750.0" y="82.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">③ 事件聚合</text>
+<text x="750.0" y="109.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">TF-IDF＋共同實體</text>
+<text x="750.0" y="135.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">story_clusters</text>
+<path d="M270,102 L328,102" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M570,102 L628,102" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="10" y="210" width="880" height="330" rx="8" fill="#f3f3f3" stroke="#aaa" stroke-width="1.2"/>
+<text x="24" y="236" font-size="18" text-anchor="start" font-weight="600" fill="#555" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">編採（每天 06:00）</text>
+<rect x="30" y="320" width="220" height="125" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="140.0" y="349.4" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">④ 評分、分版、選題</text>
+<text x="140.0" y="376.0" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">跨語言合併</text>
+<text x="140.0" y="402.6" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">凍結成當期快照</text>
+<text x="140.0" y="429.2" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">daily_snapshots</text>
+<rect x="320" y="255" width="270" height="85" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="455.0" y="291.0" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">P 流水線（對照組）</text>
+<text x="455.0" y="317.6" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">一版一次呼叫寫完</text>
+<rect x="320" y="375" width="270" height="140" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="455.0" y="411.9" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">M 六角色編輯室</text>
+<text x="455.0" y="438.5" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">提案→寫稿→查核→改稿</text>
+<text x="455.0" y="465.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">→排版→文稿編輯</text>
+<text x="455.0" y="491.7" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">訊息、稿件、版面逐筆存檔</text>
+<rect x="660" y="320" width="210" height="125" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="765.0" y="349.4" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">⑤ 程式檢查</text>
+<text x="765.0" y="376.0" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">數字有沒有出處</text>
+<text x="765.0" y="402.6" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">長度、雜訊</text>
+<text x="765.0" y="429.2" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">警語</text>
+<path d="M750,150 L750,190 L215,190 L215,318" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M250,360 L285,360 L285,297 L318,297" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M250,405 L285,405 L285,445 L318,445" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M590,297 L625,297 L625,360 L658,360" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M590,445 L625,445 L625,405 L658,405" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="10" y="580" width="880" height="165" rx="8" fill="#f3f3f3" stroke="#aaa" stroke-width="1.2"/>
+<text x="24" y="606" font-size="18" text-anchor="start" font-weight="600" fill="#555" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">排版與發行（08:35）</text>
+<rect x="30" y="625" width="250" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="155.0" y="652.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">⑥ 報紙與 Telegram</text>
+<text x="155.0" y="679.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">只發 M 組</text>
+<text x="155.0" y="705.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">HTML 報紙＋精選訊息</text>
+<rect x="325" y="625" width="250" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="450.0" y="652.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">影子版</text>
+<text x="450.0" y="679.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">P 組只存不發</text>
+<text x="450.0" y="705.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">供比較</text>
+<rect x="620" y="625" width="250" height="95" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="745.0" y="652.7" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">回放頁</text>
+<text x="745.0" y="679.3" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">協商串、泳道圖</text>
+<text x="745.0" y="705.9" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">3D 編輯室</text>
+<path d="M765,445 L765,560 L245,560 L245,623" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M450,560 L450,623" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M745,560 L745,623" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+</svg>

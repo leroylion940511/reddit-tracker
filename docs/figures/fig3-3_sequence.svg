@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 759" width="890" height="759">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M70,52 L70,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="8" y="12" width="124" height="40" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="70.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">分版主編</text>
+<path d="M215,52 L215,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="153" y="12" width="124" height="40" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="215.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">記者</text>
+<path d="M360,52 L360,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="298" y="12" width="124" height="40" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="360.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">查核員</text>
+<path d="M505,52 L505,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="443" y="12" width="124" height="40" rx="6" fill="#f3f3f3" stroke="#444" stroke-width="1.6"/>
+<text x="505.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">程式</text>
+<path d="M650,52 L650,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="588" y="12" width="124" height="40" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="650.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">總編</text>
+<path d="M805,52 L805,747" stroke="#bbb" stroke-width="1.4" stroke-dasharray="4 4"/>
+<rect x="743" y="12" width="124" height="40" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="805.0" y="38.5" font-size="18" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">版面／文稿</text>
+<path d="M70,97 L647,97" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="90" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">PITCH 提案</text>
+<text x="8" y="102" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">1</text>
+<path d="M650,138 L73,138" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="131" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">QUESTION／ANSWER／DECISION 編輯會議</text>
+<text x="8" y="143" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">2</text>
+<path d="M215,179 L502,179" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="172" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">寫 v1</text>
+<text x="8" y="184" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">3</text>
+<path d="M505,220 L363,220" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="432.5" y="213" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">點名可疑來源或數字</text>
+<text x="8" y="225" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">4</text>
+<path d="M360,261 L218,261" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="287.5" y="254" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">CHALLENGE</text>
+<text x="8" y="266" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">5</text>
+<path d="M215,302 L502,302" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="295" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">REVISION_DONE（v2）</text>
+<text x="8" y="307" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">6</text>
+<path d="M505,343 L218,343" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="336" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">重驗通過：RELEASE</text>
+<text x="8" y="348" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">7</text>
+<path d="M70,384 L212,384" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="142.5" y="377" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">REQUEST_REVISION</text>
+<text x="8" y="389" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">8</text>
+<path d="M215,425 L73,425" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="142.5" y="418" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">REBUT 反駁</text>
+<text x="8" y="430" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">9</text>
+<path d="M650,466 L73,466" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="459" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">DECISION 仲裁</text>
+<text x="8" y="471" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">10</text>
+<path d="M650,507 L802,507" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="727.5" y="500" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">DECISION 頭版</text>
+<text x="8" y="512" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">11</text>
+<path d="M805,548 L653,548" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="727.5" y="541" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">PAGE_OBJECTION</text>
+<text x="8" y="553" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">12</text>
+<path d="M650,589 L218,589" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="432.5" y="582" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">REQUEST_REVISION</text>
+<text x="8" y="594" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">13</text>
+<path d="M215,630 L502,630" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="360.0" y="623" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">REVISION_DONE（v3）</text>
+<text x="8" y="635" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">14</text>
+<path d="M505,671 L647,671" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="577.5" y="664" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">重驗通過：RELEASE</text>
+<text x="8" y="676" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">15</text>
+<path d="M805,712 L218,712" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="510.0" y="705" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">CHALLENGE（沒問題就不發）</text>
+<text x="8" y="717" font-size="13" text-anchor="start" font-weight="400" fill="#888" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">16</text>
+</svg>

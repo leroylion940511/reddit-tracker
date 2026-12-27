@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="20" y="20" width="250" height="118" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="20" y="20" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="145.0" y="40" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">source_items</text>
+<text x="30" y="68" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id</text>
+<text x="30" y="89" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">canonical_url</text>
+<text x="30" y="110" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">duplicate_of_id</text>
+<text x="30" y="131" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">cluster_id →</text>
+<rect x="20" y="215" width="250" height="97" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="20" y="215" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="145.0" y="235" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">story_clusters</text>
+<text x="30" y="263" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id</text>
+<text x="30" y="284" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">outlet_count</text>
+<text x="30" y="305" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">t1_count</text>
+<rect x="20" y="385" width="250" height="97" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="20" y="385" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="145.0" y="405" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">daily_articles</text>
+<text x="30" y="433" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">edition_id →</text>
+<text x="30" y="454" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">cluster_id →</text>
+<text x="30" y="475" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">section, is_front</text>
+<rect x="20" y="540" width="250" height="76" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="20" y="540" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="145.0" y="560" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">daily_editions</text>
+<text x="30" y="588" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id, edition_date</text>
+<text x="30" y="609" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">status, stats</text>
+<rect x="325" y="20" width="250" height="76" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="325" y="20" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="450.0" y="40" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">daily_snapshots</text>
+<text x="335" y="68" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">edition_date</text>
+<text x="335" y="89" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">candidates (JSON)</text>
+<rect x="325" y="170" width="250" height="118" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="325" y="170" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="450.0" y="190" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">stories</text>
+<text x="335" y="218" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id</text>
+<text x="335" y="239" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">edition_date, run_variant</text>
+<text x="335" y="260" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">keeper_cluster_id</text>
+<text x="335" y="281" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">section, score</text>
+<rect x="325" y="360" width="250" height="118" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="325" y="360" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="450.0" y="380" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">story_versions</text>
+<text x="335" y="408" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">story_id →, version</text>
+<text x="335" y="429" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">body, source_ids</text>
+<text x="335" y="450" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">status</text>
+<text x="335" y="471" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">caused_by_message_id</text>
+<rect x="630" y="20" width="250" height="118" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="630" y="20" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="755.0" y="40" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">llm_records</text>
+<text x="640" y="68" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id</text>
+<text x="640" y="89" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">request_hash</text>
+<text x="640" y="110" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">prompt_text, response_text</text>
+<text x="640" y="131" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">role, latency_ms</text>
+<rect x="630" y="225" width="250" height="160" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="630" y="225" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="755.0" y="245" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">agent_messages</text>
+<text x="640" y="273" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">id</text>
+<text x="640" y="294" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">story_id</text>
+<text x="640" y="315" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">sender_role, type</text>
+<text x="640" y="336" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">payload, correlation_id</text>
+<text x="640" y="357" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">status</text>
+<text x="640" y="378" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">llm_call_id</text>
+<rect x="630" y="460" width="250" height="97" fill="#fff" stroke="#444" stroke-width="1.5"/>
+<rect x="630" y="460" width="250" height="28" fill="#e9eef5" stroke="#444" stroke-width="1.5"/>
+<text x="755.0" y="480" font-size="16" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="Menlo,'PingFang TC',monospace">page_plans</text>
+<text x="640" y="508" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">edition_date, plan_version</text>
+<text x="640" y="529" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">slots (JSON)</text>
+<text x="640" y="550" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="Menlo,'PingFang TC',monospace">decided_by_message_id</text>
+<path d="M145,138 L145,213" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="153" y="182" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">多對一</text>
+<path d="M145,385 L145,314" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M145,482 L145,538" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M450,170 L450,98" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="458" y="140" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">同一期</text>
+<path d="M325,250 L272,250" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M450,360 L450,290" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="458" y="330" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">一篇多版</text>
+<path d="M630,280 L577,280" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M755,225 L755,140" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="763" y="187" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">哪一次呼叫</text>
+<path d="M575,430 L602,430 L602,350 L628,350" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M755,460 L755,387" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="763" y="430" font-size="14" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">哪一則決定</text>
+<path d="M330,585 L385,585" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="395" y="590" font-size="15" text-anchor="start" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">資料庫外鍵</text>
+<path d="M330,615 L385,615" fill="none" stroke="#444" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="395" y="620" font-size="15" text-anchor="start" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">以 id 對應，沒有外鍵限制</text>
+</svg>

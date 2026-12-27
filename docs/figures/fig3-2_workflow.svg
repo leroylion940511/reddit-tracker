@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1010" width="900" height="1010">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="110" y="15" width="380" height="66" rx="6" fill="#f3f3f3" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="41.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">當期快照</text>
+<text x="300.0" y="68.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">三個內版各 4 篇候選與證據素材</text>
+<rect x="110" y="115" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="141.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">分版主編提案</text>
+<text x="300.0" y="168.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">每篇的角度、要不要推頭版</text>
+<rect x="110" y="215" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="300.0" y="241.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">編輯會議 ★</text>
+<text x="300.0" y="268.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">總編提問、主編答辯，可換稿</text>
+<rect x="110" y="315" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="341.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">記者寫 v1</text>
+<text x="300.0" y="368.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">一篇一次呼叫</text>
+<rect x="110" y="415" width="380" height="66" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="441.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">程式檢查</text>
+<text x="300.0" y="468.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">來源有沒有共同名字、數字有沒有出處</text>
+<rect x="520" y="565" width="360" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="700.0" y="591.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">查核員模型判斷</text>
+<text x="700.0" y="618.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">只有程式點名可疑時才呼叫</text>
+<rect x="520" y="665" width="360" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="700.0" y="691.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">記者改稿或反駁</text>
+<text x="700.0" y="718.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">改完再跑一次程式檢查</text>
+<rect x="110" y="615" width="380" height="66" rx="6" fill="#e8f3ea" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="641.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">放行（checked）</text>
+<text x="300.0" y="668.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">RELEASE</text>
+<rect x="110" y="720" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="300.0" y="746.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">分版主編讀稿 ★</text>
+<text x="300.0" y="773.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">每版最多退 1 篇；記者反駁由總編仲裁</text>
+<rect x="110" y="820" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="846.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">總編排頭版</text>
+<text x="300.0" y="873.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">程式驗規則；版面編輯可提異議 ★</text>
+<rect x="110" y="920" width="380" height="66" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="300.0" y="946.5" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">縮主稿、文稿編輯看頭版稿</text>
+<text x="300.0" y="973.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">逾 300 字才縮；標題與正文是否一致</text>
+<path d="M300,81 L300,113" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,181 L300,213" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,281 L300,313" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,381 L300,413" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,681 L300,718" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,786 L300,818" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,886 L300,918" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M300,481 L300,613" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="292" y="555" font-size="16" text-anchor="end" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">沒有可疑</text>
+<path d="M490,448 L700,448 L700,563" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="600" y="440" font-size="16" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">有可疑</text>
+<path d="M700,631 L700,663" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="712" y="653" font-size="15" text-anchor="start" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">提出異議</text>
+<path d="M520,598 L440,598 L440,613" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="476" y="590" font-size="15" text-anchor="middle" font-weight="400" fill="#333" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif" stroke="#fff" stroke-width="4" paint-order="stroke">沒問題</text>
+<path d="M520,698 L505,698 L505,660 L492,660" fill="none" stroke="#444" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="700" y="752" font-size="16" text-anchor="middle" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">重驗通過 → 放行</text>
+<text x="700" y="778" font-size="16" text-anchor="middle" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">重驗不過 → 停在「有異議」，只出標題</text>
+<rect x="590" y="850" width="24" height="18" rx="6" fill="#e9eef5" stroke="#444" stroke-width="1.6"/>
+<text x="602.0" y="865.8" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif"></text>
+<text x="622" y="866" font-size="16" text-anchor="start" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">呼叫語言模型</text>
+<rect x="590" y="880" width="24" height="18" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
+<text x="602.0" y="895.8" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif"></text>
+<text x="622" y="896" font-size="16" text-anchor="start" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">程式執行</text>
+<text x="590" y="926" font-size="16" text-anchor="start" font-weight="400" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">★ 2026 年 11 月 30 日起才有</text>
+</svg>
