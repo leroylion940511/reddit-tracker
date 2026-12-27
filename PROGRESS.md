@@ -64,6 +64,8 @@
 - `scripts/build_report_pdf.py`：標楷體、系上邊界與字級、圖表目錄、羅馬／阿拉伯頁碼。輸出資料夾有 `同意書.pdf` 就插在封面後；組員姓名在 md 用 `{{作者}}` 這類代稱，由不進 git 的 `cover.json` 代入。
 - 簡報補 κ≈0、Gemini、AI 工具清單與報告一致；`oral_prep.md` 節號對齊新版並加三題。
 
+- A1 海報初稿：`docs/presentation/poster.html`＋`scripts/build_poster.py`，五個區塊照系上範例。`cover.json` 填 `影片連結` 後重跑，右下角就會變成 QR code。
+
 **查證時發現、還沒修的線上缺陷**（報告 5.2.2 已照實寫）：
 1. 改稿後重新引用已刪除的來源，`[S3]` 對不到來源清單（692 篇中 2 篇；`_eic_revisions`／`desk_review` 沿用刪過的 `source_ids` 卻給完整證據包）。
 2. `[S1, S2]` 合併寫法不會變成連結（692 篇中 169 篇；`render.py` 的 `_CITE` 只認單一編號）。

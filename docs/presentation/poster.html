@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- A1 直式海報。{{…}} 由 scripts/build_poster.py 從不進 git 的 cover.json 代入；數字出自 docs/report.md。 -->
+<html lang="zh-Hant"><meta charset="utf-8"><title>專題海報</title>
+<style>
+@font-face { font-family: "Head"; src: local("STSongti-TC-Bold"), local("Songti TC Bold"); }
+@page { size: 594mm 841mm; margin: 0; }
+:root { --ink: #17181a; --red: #b0182b; --mute: #55585d; --wash: #f4f1ec; --line: #b9b4aa; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 594mm; height: 841mm; padding: 17mm 22mm 13mm; display: flex; flex-direction: column; justify-content: space-between;
+  font: 25pt/1.43 "PingFang TC", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+h1, h2, .num { font-family: "Head", "Songti TC", serif; font-weight: 400; -webkit-text-stroke: .022em currentColor; }
+header { text-align: center; }
+.event { font-size: 34pt; letter-spacing: .12em; color: var(--mute); padding-bottom: 4mm; border-bottom: 1.6mm solid var(--ink); }
+h1 { font-size: 95pt; line-height: 1.2; margin-top: 4mm; white-space: nowrap; }
+.en { font-size: 32pt; color: var(--mute); margin: 0 0 3mm; }
+.who { font-size: 32pt; padding: 2.5mm 0 0; border-top: .5mm solid var(--ink); display: flex; justify-content: center; gap: 24mm; }
+h2 { font-size: 46pt; line-height: 1.12; color: var(--red); border-top: 1.6mm solid var(--ink); padding-top: 2.5mm; margin-bottom: 3mm; }
+h3 { font-size: 30pt; line-height: 1.35; margin-bottom: 1.5mm; }
+.cols { display: grid; gap: 12mm; } .two { grid-template-columns: 1fr 1fr; } .three { grid-template-columns: 1fr 1fr 1fr; }
+b { font-weight: 600; } .r { color: var(--red); } small { font-size: 20pt; line-height: 1.45; color: var(--mute); display: block; }
+ul { padding-left: 1.1em; } li { margin-bottom: .8mm; }
+.flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 13mm; margin-bottom: 5mm; }
+.flow div { position: relative; background: var(--wash); padding: 3.5mm 5mm; font-size: 22pt; line-height: 1.42; }
+.flow b { display: block; font-size: 28pt; }
+.flow div:not(:last-child)::after { content: ""; position: absolute; right: -10mm; top: 50%; margin-top: -3.5mm; border: 3.5mm solid transparent; border-left: 6mm solid var(--ink); border-right: 0; }
+svg { display: block; width: 100%; } svg text { font-family: "PingFang TC", sans-serif; }
+pre { font: 18.5pt/1.42 Menlo, "PingFang TC", monospace; background: var(--wash); padding: 3mm 5mm; margin: 1mm 0 2mm; }
+.stack { font-size: 22pt; border-top: .4mm solid var(--line); margin-top: 4mm; padding-top: 2.5mm; }
+.low { display: grid; grid-template-columns: 154mm 1fr; gap: 14mm; }
+.fact { border-bottom: .4mm solid var(--line); padding: 1.6mm 0; } .num { font-size: 50pt; line-height: 1.15; }
+.shots { display: grid; grid-template-columns: 208mm 1fr; gap: 9mm; align-items: start; margin-bottom: 2.5mm; }
+.shots img { display: block; width: 100%; height: 131.7mm; object-fit: cover; object-position: top; border: .4mm solid var(--line); }
+.exp { gap: 9mm; } .exp div { font-size: 22pt; line-height: 1.45; } .exp h3 { font-size: 27pt; } .exp .num { font-size: 40pt; }
+.end { display: grid; grid-template-columns: 1fr 48mm; gap: 14mm; } .end ol { padding-left: 1.2em; }
+.qr { width: 48mm; height: 48mm; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20pt; line-height: 1.4; } .qr.none { border: .6mm dashed var(--line); color: var(--mute); } .qr svg { width: 100%; }
+footer { font-size: 18pt; color: var(--mute); border-top: .4mm solid var(--line); padding-top: 2mm; }
+</style>
+<body>
+<header>
+  <div class="event">{{海報標頭}}</div>
+  <h1>{{題目}}</h1>
+  <div class="en">{{英文題目}}</div>
+  <div class="who"><span>指導教授：{{指導教授}}</span><span>報告者：{{組員}}</span></div>
+</header>
+
+<section>
+  <h2>動機</h2>
+  <div class="cols two">
+    <p>同一則新聞常有十幾家媒體報導。請語言模型一次整理完很省事，但我們的第一期試刊 42 則就查出 <b class="r">15 個錯誤案例</b>：塞爾維亞大選的來源混進美式足球報導，語音模型的稿子寫進瑞士地圖。</p>
+    <p>更麻煩的是，事後查不出錯在哪一步。真實報社靠分工互相把關，所以我們做了一間由六個 AI 角色組成的報社，<b>把每一次提案、質疑、改稿都記下來</b>，再實測它有沒有用。</p>
+  </div>
+</section>
+
+<section>
+  <h2>實作方法</h2>
+  <div class="flow">
+    <div><b>1 收集</b>每 15 分鐘抓 RSS，去除重複、標出轉載</div>
+    <div><b>2 聚合</b>把講同一件事的報導併成一個事件</div>
+    <div><b>3 選題</b>06:00 由程式評分、分版，選出 12 篇</div>
+    <div><b>4 編輯室</b>六個 AI 角色寫稿、查核、排版</div>
+    <div><b>5 發行</b>08:35 送出 HTML 報紙與 Telegram</div>
+  </div>
+  <h3>六角色編輯室：一篇稿怎麼走</h3>
+  {{流程圖}}
+  <div class="cols three" style="margin-top:4mm">
+    <div><h3>事件聚合</h3><p>以 TF-IDF 算標題與摘要的相似度，再看標題有沒有共同的人名、地名、組織或數字：</p><ul><li>相似度 0.45 以上：要 1 個</li><li>0.28 到 0.45：要 2 個</li><li>不夠就自成一個事件</li></ul></div>
+    <div><h3>角色之間的訊息</h3><pre>{ "sender_role": "fact_checker",
+  "recipient_role": "reporter",
+  "type": "CHALLENGE",
+  "payload": {
+    "problem": "IRRELEVANT_SOURCE",
+    "drop_sids": [3] } }</pre><small>每則訊息都存進資料庫，改稿會記下起因</small></div>
+    <div><h3>規則寫在程式裡</h3><ul><li>每個角色只能發白名單內的訊息</li><li>同一件事第 3 次異議就暫扣</li><li>放行只能由程式或真人決定</li><li>來源夾帶可疑指令，就不上頭版</li><li>每次模型呼叫都存檔，可原樣重播</li></ul></div>
+  </div>
+  <p class="stack"><b>開發環境</b>　Apple M4 個人電腦、Python 3.12、SQLite、FastAPI、three.js、RSSHub；語言模型在實驗時用 Codex CLI，11 月 29 日起用 Gemini API</p>
+</section>
+
+<section class="low">
+  <div>
+    <h2>資料說明</h2>
+    <div class="fact"><span class="num">104</span> 個新聞來源<small>繁體中文 53、英文 43、簡體中文 8；分成官方、專業媒體、專業社群三級</small></div>
+    <div class="fact"><span class="num">15 萬</span> 則以上素材<small>抓取成功率 99.2%</small></div>
+    <div class="fact"><span class="num">56</span> 期，沒有缺刊<small>10 月 27 日至 12 月 21 日，其中 52 期由六角色編輯室編採</small></div>
+    <p style="margin-top:3mm"><b>只用 RSS 提供的標題與摘要</b>，不抓全文。所以「查核」是比對稿件和來源是否一致，不能判斷報導本身是否屬實。</p>
+  </div>
+  <div>
+    <h2>實作結果</h2>
+    <div class="shots">
+      <div><img src="{{圖}}/fig4-1_replay_office.png"><small>回放頁：查核員走向記者提出異議，右側是這篇稿的完整過程</small></div>
+      <div><img src="{{圖}}/poster_front_page.png"><small>12 月 25 日刊出的頭版</small></div>
+    </div>
+    <div class="cols three exp">
+      <div><h3>新的聚合比較準嗎？</h3><p><span class="num">沒有</span><br>F1 為 0.53，原方法 0.73；差異不顯著（p = 0.115）</p></div>
+      <div><h3>查核員擋得住錯嗎？</h3><p><span class="num">一部分</span><br>正常稿 15 篇都沒誤擋，但沒看過的錯誤只擋下 1／5</p></div>
+      <div><h3>六角色比一次寫完好嗎？</h3><p><span class="num">無法判斷</span><br>每 10 篇 3.2 個錯、一次寫完 5.0 個；計錯不可靠（κ&nbsp;=&nbsp;−0.02）</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>結論</h2>
+  <div class="end">
+    <ol>
+      <li><b>多角色分工不保證稿件更好。</b>它的模型呼叫是一次寫完的 6 倍，實驗還不能證明錯誤變少。</li>
+      <li><b>最大的收穫是查得出哪裡沒用。</b>靠完整紀錄，我們發現角色曾為一個不存在的矛盾來回爭論。</li>
+      <li><b>下一步</b>：讓兩組使用相同證據，由兩位以上的人獨立標註，再重做一次比較。</li>
+    </ol>
+    {{影片}}
+  </div>
+</section>
+<footer>實驗標註由 AI 工具完成，另有一位組員複標部分樣本。程式、報告與海報大量使用 AI 工具協作，範圍見報告附錄 B。　程式碼：github.com/leroylion940511/reddit-tracker</footer>
+</body></html>

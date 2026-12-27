@@ -329,6 +329,7 @@ docs/                    規格、手冊、報告、簡報、實驗結果、週�
 | [`docs/AI_NEWS_COMPANY_PROPOSAL.md`](docs/AI_NEWS_COMPANY_PROPOSAL.md) | v2.0 企劃書 |
 | [`docs/report.md`](docs/report.md) | 專題報告 v2.0；排成 PDF：`uv run --with pypdf python scripts/build_report_pdf.py --out site/report-draft`（要 pandoc 與 Google Chrome） |
 | [`docs/demo_slides.md`](docs/demo_slides.md)、[`docs/demo_script.md`](docs/demo_script.md) | 發表簡報（Marp）、Demo 腳本與備援錄影逐字稿 |
+| [`docs/presentation/poster.html`](docs/presentation/poster.html) | A1 直式海報；輸出 PDF：`uv run --with pypdf --with segno python scripts/build_poster.py --out site/report-draft` |
 | [`docs/presentation/application.md`](docs/presentation/application.md) | 發表申請單草稿 |
 | [`docs/v5/README.md`](docs/v5/README.md) | 規格入口 |
 | [`docs/v5/SOURCE_REGISTRY.md`](docs/v5/SOURCE_REGISTRY.md) | 來源登錄表規格 |
