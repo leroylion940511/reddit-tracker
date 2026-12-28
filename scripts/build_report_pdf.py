@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 COVER = {"學校系所": "", "報告類別": "學士班專題", "題目": "", "英文題目": "", "指導教授": "", "組員": "", "學號": "", "日期": "",
-         "檔名": "", "代稱": {"作者": "", "複標者": "", "組員三": ""}}
+         "檔名": "", "代稱": {"作者": "", "複標者": "", "組員三": ""}, "影片連結": ""}
 PAGE = "@page { size: A4; margin: 2.54cm 3.17cm; }"
 CSS = PAGE + """
 body { font-family: "Times New Roman", "BiauKaiTC", "標楷體", serif; font-size: 12pt; line-height: 1.5; margin: 0; }
@@ -93,9 +93,14 @@ def _cover(info: dict) -> str:
     )
 
 
+def _aliases(cover: dict) -> dict[str, str]:
+    """內文 `{{…}}` 的代入值；影片連結不公開，所以也不寫進 git。"""
+    return {**(cover.get("代稱") or {}), "影片連結": cover.get("影片連結") or ""}
+
+
 def build_html(markdown: str, cover: dict, pages: dict[str, str]) -> tuple[str, dict[str, str]]:
     """回傳（HTML, {id: 標題}）。目錄三段由內文的標題與圖表說明重建。"""
-    for key, value in (cover.get("代稱") or {}).items():
+    for key, value in _aliases(cover).items():
         markdown = markdown.replace("{{%s}}" % key, value or "{{%s}}" % key)
     body = "## 摘要" + markdown.split("\n## 摘要", 1)[1]
     done = _pandoc(body)
@@ -225,7 +230,7 @@ def main() -> None:
     todo = re.findall(r"〔[^〕]*(?:待|填)[^〕]*〕", markdown)
     todo += [f"封面：{key}" for key, value in cover.items() if not value]
     todo += [f"代稱：{key}" for key in dict.fromkeys(re.findall(r"\{\{(.+?)\}\}", markdown.split("\n## 摘要", 1)[1]))
-             if not (cover.get("代稱") or {}).get(key)]
+             if not _aliases(cover).get(key)]
     if not consent.exists():
         todo.append("指導教授同意書：掃描後存成 同意書.pdf 放在輸出資料夾")
     print(f"還沒填的有 {len(todo)} 處")

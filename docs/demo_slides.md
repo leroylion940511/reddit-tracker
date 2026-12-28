@@ -19,7 +19,7 @@ style: |
 ---
 
 <!--
-產生 PDF（marp-cli 已裝在 ~/.npm-global）：marp --no-stdin docs/demo_slides.md --html --pdf -o slides.pdf（要加 --html，流程圖的方塊才會畫出來；PDF 不進 git）。
+產生 PDF（marp-cli 已裝在 ~/.npm-global）：uv run --with segno python scripts/build_slides.py --out site/report-draft（封面姓名與影片 QR code 由 cover.json 代入；PDF 不進 git）。
 數字全部取自 docs/report.md（資料截止 2026-11-23 21:45 唯讀複本）與 docs/eval/；實驗數字不再修改。
 〔〕由作者在印製版填寫；repo 公開，姓名、學號、指導老師不要寫進這個檔。
 時間配置（手冊 11.6，約 12 分鐘）：p.1–7 約 3 分鐘 → 現場 Demo 約 5 分鐘（docs/demo_script.md）→ p.9–15 約 4 分鐘。附錄頁只在被問到時翻。
@@ -159,6 +159,8 @@ style: |
 <br>
 
 <span class="small">回放頁唯讀、不呼叫模型；網路或投影出問題就播備援影片</span>
+
+<!-- 影片 -->
 
 <!-- 照 docs/demo_script.md。切到瀏覽器前確認四個分頁已開好。 -->
 

@@ -65,7 +65,7 @@
 - 簡報補 κ≈0、Gemini、AI 工具清單與報告一致；`oral_prep.md` 節號對齊新版並加三題。
 
 - A1 海報初稿：`docs/presentation/poster.html`＋`scripts/build_poster.py`，五個區塊照系上範例。`cover.json` 填 `影片連結` 後重跑，右下角就會變成 QR code。
-- ✅ 成果影片（7:15，1080p，12/23 期；`~/Documents/Developer/Project/ai-daily-demo-video/film3`，重錄用 `./build.sh`）：旁白由組員本人錄音（43 句，12/28 錄），舊的 AI 合成女聲版不再使用。逐字稿在 `docs/demo_script.md`。👤 待上傳 YouTube，拿到連結後填進海報、簡報與報告附錄。
+- ✅ 成果影片（7:15，1080p，12/23 期；`~/Documents/Developer/Project/ai-daily-demo-video/film3`，重錄用 `./build.sh`）：旁白由組員本人錄音（43 句，12/28 錄），舊的 AI 合成女聲版不再使用。逐字稿在 `docs/demo_script.md`。✅ 已上傳 YouTube（不公開），連結只放 `cover.json` 的 `影片連結`，產生海報、簡報、報告時代入，**不要寫進 git**。簡報改用 `scripts/build_slides.py` 產生。
 
 **查證時發現、還沒修的線上缺陷**（報告 5.2.2 已照實寫）：
 1. 改稿後重新引用已刪除的來源，`[S3]` 對不到來源清單（692 篇中 2 篇；`_eic_revisions`／`desk_review` 沿用刪過的 `source_ids` 卻給完整證據包）。
