@@ -85,9 +85,10 @@ def _cover(info: dict) -> str:
 
     members = "".join(f"<tr><td>{html.escape(sid)}</td><td>{html.escape(name)}</td></tr>"
                       for sid, name in zip(_names(info, "學號"), _names(info, "組員"), strict=True))
-    school = re.sub(r"\s+", "", info.get("學校系所") or "") or "〔學校系所待填〕"
+    # 校名與學系各一行（系上範例有「學系別」一行）
+    school = "<br>".join(html.escape(x) for x in (info.get("學校系所") or "").split()) or "〔學校系所待填〕"
     return (
-        f'<section class="cover"><div class="s">{html.escape(school)}<br>{show("報告類別")}</div>'
+        f'<section class="cover"><div class="s">{school}<br>{show("報告類別")}</div>'
         f'<div class="t">{show("題目")}<br>{show("英文題目")}</div>'
         f'<div><table>{members}</table></div><div>指導教授：{show("指導教授")}</div><div>{show("日期")}</div></section>'
     )

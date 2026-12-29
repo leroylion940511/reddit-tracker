@@ -70,6 +70,11 @@ def video(url: str) -> str:
     return f'<div><div class="qr">{segno.make(url, error="m").svg_inline(omitsize=True, border=0)}</div><small>demo 影片</small></div>'
 
 
+def days(total: int = 64, pipeline: int = 4) -> str:
+    """出刊紀錄：一格一期，前 4 期是流水線，之後是六角色編輯室（報告 4.1.4）。"""
+    return f'<div class="days">{"<i class=p></i>" * pipeline}{"<i></i>" * (total - pipeline)}</div>'
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True)
@@ -79,7 +84,7 @@ def main() -> None:
     missing = [key for key in ("海報標頭", "題目", "英文題目", "指導教授", "組員") if not info.get(key)]
     for key in ("海報標頭", "題目", "英文題目", "指導教授", "組員"):
         page = page.replace("{{%s}}" % key, html.escape(info.get(key) or f"〔{key}〕"))
-    page = (page.replace("{{流程圖}}", workflow()).replace("{{影片}}", video(info.get("影片連結", "")))
+    page = (page.replace("{{流程圖}}", workflow()).replace("{{影片}}", video(info.get("影片連結", ""))).replace("{{出刊}}", days())
             .replace("{{圖}}", (ROOT / "docs/figures").as_uri()))
     pdf = out / f"{info.get('檔名', '專題').removesuffix('報告書')}海報.pdf"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:

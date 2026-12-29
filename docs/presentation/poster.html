@@ -6,7 +6,7 @@
 @page { size: 594mm 841mm; margin: 0; }
 :root { --ink: #17181a; --red: #b0182b; --mute: #55585d; --wash: #f4f1ec; --line: #b9b4aa; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { width: 594mm; height: 841mm; padding: 17mm 22mm 13mm; display: flex; flex-direction: column; justify-content: space-between;
+body { width: 594mm; height: 841mm; padding: 14mm 22mm 11mm; display: flex; flex-direction: column; justify-content: space-between;
   font: 25pt/1.43 "PingFang TC", sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 h1, h2, .num { font-family: "Head", "Songti TC", serif; font-weight: 400; -webkit-text-stroke: .022em currentColor; }
 header { text-align: center; }
@@ -28,12 +28,17 @@ pre { font: 18.5pt/1.42 Menlo, "PingFang TC", monospace; background: var(--wash)
 .stack { font-size: 22pt; border-top: .4mm solid var(--line); margin-top: 4mm; padding-top: 2.5mm; }
 .low { display: grid; grid-template-columns: 154mm 1fr; gap: 14mm; }
 .fact { border-bottom: .4mm solid var(--line); padding: 1.6mm 0; } .num { font-size: 50pt; line-height: 1.15; }
-.shots { display: grid; grid-template-columns: 208mm 1fr; gap: 9mm; align-items: start; margin-bottom: 2.5mm; }
-.shots img { display: block; width: 100%; height: 131.7mm; object-fit: cover; object-position: top; border: .4mm solid var(--line); }
-.exp { gap: 9mm; } .exp div { font-size: 22pt; line-height: 1.45; } .exp h3 { font-size: 27pt; } .exp .num { font-size: 40pt; }
+.shots { display: grid; grid-template-columns: 208mm 1fr; gap: 9mm; align-items: start; margin-bottom: 4mm; }
+.shots img, .below img { display: block; width: 100%; height: 115mm; object-fit: cover; object-position: top; border: .4mm solid var(--line); }
+.trace h3, .exp h3 { font-size: 27pt; } .trace ol { list-style: none; } .trace li { font-size: 22pt; line-height: 1.38; padding: 1.1mm 0 1.1mm 42mm; margin: 0; position: relative; border-bottom: .4mm solid var(--line); }
+.trace time { position: absolute; left: 0; font: 19pt/1.62 Menlo, monospace; color: var(--mute); } .trace li b { margin-right: .15em; }
+.find { font-size: 23pt; line-height: 1.42; margin-top: 2.5mm; background: var(--wash); padding: 2mm 4mm; } .find b { color: var(--red); }
+.below { display: grid; grid-template-columns: 104mm 1fr; gap: 9mm; align-items: start; } .below img { height: 48mm; }
+dl { display: grid; grid-template-columns: 82mm 1fr; font-size: 22pt; line-height: 1.42; } dt, dd { padding: 1.2mm 0; border-top: .4mm solid var(--line); } .exp small { border-top: .4mm solid var(--line); padding-top: 1.2mm; }
+.days { display: grid; grid-template-columns: repeat(16, 1fr); gap: 1.4mm; margin: 1.5mm 0 1mm; } .days i { display: block; aspect-ratio: 1; background: var(--red); } .days i.p { background: var(--line); }
 .end { display: grid; grid-template-columns: 1fr 48mm; gap: 14mm; } .end ol { padding-left: 1.2em; }
 .qr { width: 48mm; height: 48mm; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20pt; line-height: 1.4; } .qr.none { border: .6mm dashed var(--line); color: var(--mute); } .qr svg { width: 100%; }
-footer { font-size: 18pt; color: var(--mute); border-top: .4mm solid var(--line); padding-top: 2mm; }
+footer { font-size: 20pt; color: var(--mute); border-top: .4mm solid var(--line); padding-top: 2mm; }
 </style>
 <body>
 <header>
@@ -70,7 +75,7 @@ footer { font-size: 18pt; color: var(--mute); border-top: .4mm solid var(--line)
   "payload": {
     "problem": "IRRELEVANT_SOURCE",
     "drop_sids": [3] } }</pre><small>每則訊息都存進資料庫，改稿會記下起因</small></div>
-    <div><h3>規則寫在程式裡</h3><ul><li>每個角色只能發白名單內的訊息</li><li>同一件事第 3 次異議就暫扣</li><li>放行只能由程式或真人決定</li><li>來源夾帶可疑指令，就不上頭版</li><li>每次模型呼叫都存檔，可原樣重播</li></ul></div>
+    <div><h3>規則寫在程式裡</h3><ul><li>每個角色只能發白名單內的訊息</li><li>同一件事第 3 次異議就暫扣</li><li>放行只能由程式或真人決定</li><li>來源夾帶可疑指令，就不上頭版</li><li>可混用地端與雲端模型（尚未啟用）</li></ul></div>
   </div>
   <p class="stack"><b>開發環境</b>　Apple M4 個人電腦、Python 3.12、SQLite、FastAPI、three.js、RSSHub；語言模型在實驗時用 Codex CLI，11 月 29 日起用 Gemini API</p>
 </section>
@@ -79,34 +84,46 @@ footer { font-size: 18pt; color: var(--mute); border-top: .4mm solid var(--line)
   <div>
     <h2>資料說明</h2>
     <div class="fact"><span class="num">104</span> 個新聞來源<small>繁體中文 53、英文 43、簡體中文 8；分成官方、專業媒體、專業社群三級</small></div>
-    <div class="fact"><span class="num">15 萬</span> 則以上素材<small>抓取成功率 99.2%</small></div>
-    <div class="fact"><span class="num">56</span> 期，沒有缺刊<small>10 月 27 日至 12 月 21 日，其中 52 期由六角色編輯室編採</small></div>
-    <p style="margin-top:3mm"><b>只用 RSS 提供的標題與摘要</b>，不抓全文。所以「查核」是比對稿件和來源是否一致，不能判斷報導本身是否屬實。</p>
+    <div class="fact"><span class="num">33 萬</span> 則以上素材<small>含重複與轉載；抓取成功率 99.1%</small></div>
+    <div class="fact"><span class="num">64</span> 期，沒有缺刊{{出刊}}<small>10 月 27 日至 12 月 29 日，一格一期；紅色 60 期由六角色編輯室編採</small></div>
+    <p style="margin-top:3mm"><b>只用 RSS 的標題與摘要</b>，不抓全文。「查核」是比對稿件和來源是否一致，不能判斷報導是否屬實。</p>
   </div>
   <div>
     <h2>實作結果</h2>
     <div class="shots">
-      <div><img src="{{圖}}/fig4-1_replay_office.png"><small>回放頁：查核員走向記者提出異議，右側是這篇稿的完整過程</small></div>
-      <div><img src="{{圖}}/poster_front_page.png"><small>12 月 25 日刊出的頭版</small></div>
+      <div><img src="{{圖}}/fig4-1_replay_office.png"><small>回放頁：查核員走向記者提出異議，右側是每一則訊息的紀錄</small></div>
+      <div class="trace"><h3>追查一篇稿：餐飲集團將上市</h3>
+        <ol>
+          <li><time>06:01:49</time><b>記者</b>寫第 1 版，引用三個來源</li>
+          <li><time>06:01:52</time><b>查核員</b>異議：上市年份的說法矛盾</li>
+          <li><time>06:02:49</time><b>主編</b>退稿，<b>記者</b>反駁</li>
+          <li><time>06:02:56</time><b>總編</b>仲裁，支持記者</li>
+          <li><time>06:03:17</time><b>總編</b>又退稿，<b>記者</b>改第 3 版</li>
+          <li><time>06:03:24</time><b>程式</b>重驗後放行</li>
+        </ol>
+        <p class="find"><b>查出來的問題：</b>「明年 1 月」就是「2027 年 1 月」，矛盾並不存在，六個角色卻沒有一個發現。</p></div>
     </div>
-    <div class="cols three exp">
-      <div><h3>新的聚合比較準嗎？</h3><p><span class="num">沒有</span><br>F1 為 0.53，原方法 0.73；差異不顯著（p = 0.115）</p></div>
-      <div><h3>查核員擋得住錯嗎？</h3><p><span class="num">一部分</span><br>正常稿 15 篇都沒誤擋，但沒看過的錯誤只擋下 1／5</p></div>
-      <div><h3>六角色比一次寫完好嗎？</h3><p><span class="num">無法判斷</span><br>每 10 篇 3.2 個錯、一次寫完 5.0 個；計錯不可靠（κ&nbsp;=&nbsp;−0.02）</p></div>
+    <div class="below">
+      <div><img src="{{圖}}/poster_front_page.png"><small>刊出的報紙，標明未經人工審核</small></div>
+      <div class="exp"><h3>三個實驗</h3><dl>
+        <dt>新的聚合比較準嗎？</dt><dd><b>沒有。</b>字面比對抓不到改寫，跨語言只能靠譯名表</dd>
+        <dt>查核員擋得住錯嗎？</dt><dd><b>一部分。</b>正常稿都沒誤擋，沒看過的錯誤只擋下 1／5</dd>
+        <dt>六角色比一次寫完好？</dt><dd><b>無法判斷；沒有發現較差的證據。</b></dd>
+      </dl><small>樣本小，錯誤數由 AI 計算，與人工複標幾乎沒有一致性（κ&nbsp;=&nbsp;−0.02）</small></div>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>結論</h2>
+  <h2>結論：本專題的三點貢獻</h2>
   <div class="end">
     <ol>
-      <li><b>多角色分工不保證稿件更好。</b>它的模型呼叫是一次寫完的 6 倍，實驗還不能證明錯誤變少。</li>
-      <li><b>最大的收穫是查得出哪裡沒用。</b>靠完整紀錄，我們發現角色曾為一個不存在的矛盾來回爭論。</li>
-      <li><b>下一步</b>：讓兩組使用相同證據，由兩位以上的人獨立標註，再重做一次比較。</li>
+      <li><b>能長期自動運作的多代理新聞系統。</b>從收集到發行，日常出刊不需要人工操作，連續 64 期沒有缺刊。</li>
+      <li><b>過程可以稽核。</b>誰能發哪種訊息由程式強制，每一步都存檔，可以逐步重看，也可以重播。</li>
+      <li><b>用紀錄逐案追查，看見評估多代理的盲點。</b>兩組拿到的來源數不同（416 對 255）；角色之間有互動，不等於結果更可靠。</li>
     </ol>
     {{影片}}
   </div>
 </section>
-<footer>實驗標註由 AI 工具完成，另有一位組員複標部分樣本。程式、報告與海報大量使用 AI 工具協作，範圍見報告附錄 B。　程式碼：github.com/leroylion940511/reddit-tracker</footer>
+<footer>實驗標註由 AI 工具完成，另有一位組員複標部分樣本。程式、報告與海報大量使用 AI 工具，範圍見報告附錄 B。　程式碼：github.com/leroylion940511/reddit-tracker</footer>
 </body></html>

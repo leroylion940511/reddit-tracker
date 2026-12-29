@@ -10,12 +10,12 @@
 <text x="155.0" y="225.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">事件聚合、實體抽取</text>
 <text x="155.0" y="251.7" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">clustering.py、entities.py</text>
 <rect x="325" y="130" width="250" height="150" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
-<text x="450.0" y="171.9" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">daily（5,306 行）</text>
+<text x="450.0" y="171.9" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">daily（5,335 行）</text>
 <text x="450.0" y="198.5" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">評分、分版、快照</text>
 <text x="450.0" y="225.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">P 組撰稿、排版、發行</text>
 <text x="450.0" y="251.7" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">回放頁 replay.py</text>
 <rect x="620" y="130" width="250" height="150" rx="6" fill="#fff" stroke="#444" stroke-width="1.6"/>
-<text x="745.0" y="171.9" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">daily/mas（3,324 行）</text>
+<text x="745.0" y="171.9" font-size="19" text-anchor="middle" font-weight="600" fill="#1f1f1f" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">daily/mas（3,357 行）</text>
 <text x="745.0" y="198.5" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">六角色編輯室</text>
 <text x="745.0" y="225.1" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">protocol.py、review.py</text>
 <text x="745.0" y="251.7" font-size="16" text-anchor="middle" font-weight="400" fill="#444" font-family="'PingFang TC','Heiti TC','Microsoft JhengHei',sans-serif">orchestrator.py</text>
