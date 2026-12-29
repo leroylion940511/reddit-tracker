@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 from ..collection.clustering import domain_of
 from ..collection.normalize import canonicalize_url
 from ..config import get_settings
+from .citations import CITATION, numbers_in
 from .market import STALE_LABEL, is_stale
 from .view import BRIEF, FULL, LINK, EditionView, ViewArticle
 from .writer import KIND_LABELS, PREPRINT_LABEL, PREPRINT_OUTLETS
@@ -105,8 +106,6 @@ ol.index .empty{padding:16px 2px;font-family:var(--sans);color:var(--muted)}
 }
 """
 
-_CITE = re.compile(r"\[(?:S)?(\d+)\]")
-
 
 def edition_title(edition_date: date) -> str:
     return f"{edition_date.year} 年 {edition_date.month} 月 {edition_date.day} 日 星期{WEEKDAYS[edition_date.weekday()]}"
@@ -119,12 +118,16 @@ def _preprint_only(article: ViewArticle) -> bool:
 
 def _cite(text: str, anchor: str, n_sources: int, *, fill: bool = True) -> str:
     def repl(match: re.Match) -> str:
-        number = int(match.group(1))
-        if 1 <= number <= n_sources:
-            return f'<a href="#{anchor}-{number}">[{number}]</a>'
-        return match.group(0)
+        numbers = numbers_in(match.group(0))
+        if not any(1 <= number <= n_sources for number in numbers):
+            return match.group(0)
+        # 同一個括號裡的多個來源拆成各自的連結；對不到來源清單的編號照原樣留著，看得出有問題
+        return "".join(
+            f'<a href="#{anchor}-{number}">[{number}]</a>' if 1 <= number <= n_sources else f"[S{number}]"
+            for number in numbers
+        )
 
-    cited = _CITE.sub(repl, escape(text))
+    cited = CITATION.sub(repl, escape(text))
     if fill and n_sources and "<a href=" not in cited:
         links = "".join(f'<a href="#{anchor}-{i}">[{i}]</a>' for i in range(1, n_sources + 1))
         cited = f"{cited} {links}"

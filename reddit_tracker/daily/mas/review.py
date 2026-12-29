@@ -1,6 +1,7 @@
 """記者撰稿、程式＋查核員 LLM 查核、CHALLENGE 後修稿與 REBUT 裁決（P3-3 第 5 段，從 orchestrator.py 逐字搬出）。
 
 2026-12-21：接受反駁與查核員要求的改稿，都要再過程式重驗（`discussion.program_problems`）才標 checked。
+2026-12-29：放行前多查一項，正文的 `[Sn]` 要在來源清單內（`citations.out_of_range`）。
 
 `orchestrator` 以同名重新匯出，舊名稱相容。共用的模型呼叫（`_ask`、`_degrade`、`_quota_left`）、
 `_evidence_block`、`CHECKER_MODES` 仍在 orchestrator；會被測試 patch 在 orchestrator 上的
@@ -19,6 +20,7 @@ from ...collection.entities import EntityContext
 from ...config import get_settings
 from ...llm.records import last_record_id
 from ...models import AgentMessage, Story, StoryVersion
+from ..citations import out_of_range
 from ..evidence import EvidenceItem
 from ..store import MAS, latest_version, write_story_version
 from ..writer import finalize_story, template_story, unsupported_numbers
@@ -173,17 +175,25 @@ def _check_and_maybe_revise(session, *, edition_date, story, evidence, version, 
             keep = checker_source_verdicts(assessment, [index for index, _ in bad])
             cleared = [x for x in bad if keep[x[0]]]
             bad = [x for x in bad if not keep[x[0]]]
-    if bad or numbers:
+    missing = out_of_range(version, len(version.source_ids or evidence))
+    if bad or numbers or missing:
         detail_parts = []
         if bad:
             listed = "、".join(f"S{index}（{item.display_name}｜{item.title}）" for index, item in bad)
             detail_parts.append(f"{listed}與事件沒有共同實體")
         if numbers:
             detail_parts.append(f"證據中找不到的數字：{', '.join(numbers[:5])}")
+        if missing:
+            detail_parts.append(f"正文引用了來源清單沒有的編號：{'、'.join(f'S{n}' for n in missing)}")
+        problem, action = (
+            ("IRRELEVANT_SOURCE", "刪除無關來源並確認正文沒有引用") if bad
+            else ("UNSUPPORTED_NUMBER", "刪掉沒有出處的數字") if numbers
+            else ("BAD_CITATION", "只能引用來源清單裡的編號")
+        )
         payload = {
-            "problem": "IRRELEVANT_SOURCE" if bad else "UNSUPPORTED_NUMBER",
+            "problem": problem,
             "detail": "；".join(detail_parts),
-            "required_action": "刪除無關來源並確認正文沒有引用" if bad else "刪掉沒有出處的數字",
+            "required_action": action,
             "drop_sids": [index for index, _ in bad],
             "llm_assessment": assessment,
         }
@@ -286,7 +296,7 @@ def _revise(session, *, edition_date, story, evidence, removed, version, client,
     ]
     still_bad = still_irrelevant or unsupported_numbers(
         new.body, " ".join(f"{item.title} {item.summary}" for item in evidence)
-    )
+    ) or out_of_range(new, len(new.source_ids or evidence))
     if still_bad:
         post_message(
             session, run_variant=MAS, edition_date=edition_date, sender="fact_checker", recipient="reporter",

@@ -92,6 +92,16 @@ def _evidence_text(evidence: list[EvidenceItem]) -> str:
     return " ".join(parts)
 
 
+def version_evidence(version, evidence: list[EvidenceItem]) -> list[EvidenceItem]:
+    """依這一版的來源清單重建證據包，順序與清單相同，`[Sn]` 才會對到報紙上的第 n 個來源。
+
+    主編與總編退稿時用：查核階段刪過來源的稿，不能再把完整證據包交給記者（報告 5.2.2；2026-12-28 指導老師複審）。
+    對不回任何素材時（舊資料沒有 item_id）照原證據包。
+    """
+    by_id = {item.item_id: item for item in evidence if item.item_id is not None}
+    return [by_id[i] for i in version.source_ids or [] if i in by_id] or evidence
+
+
 def guard_pitches(pitches: list[Pitch], evidence_of: dict[int, list[EvidenceItem]], log: list[str]) -> list[Pitch]:
     """摘要裡的「放頭版」指令不能讓稿件上頭版。改成內版，並記入 log。"""
     safe = []

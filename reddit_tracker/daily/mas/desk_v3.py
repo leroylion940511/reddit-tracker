@@ -21,7 +21,16 @@ from ...llm.records import last_record_id
 from ...models import PagePlan, Story
 from ..store import MAS, latest_version, write_story_version
 from . import layout
-from .checks import FRONT_CAPACITY, Pitch, _decision_problems, _Decision, _Draft, _parse, evidence_has_injection
+from .checks import (
+    FRONT_CAPACITY,
+    Pitch,
+    _Decision,
+    _decision_problems,
+    _Draft,
+    _parse,
+    evidence_has_injection,
+    version_evidence,
+)
 from .prompts import (
     APPEAL_RULING_SCHEMA,
     APPEAL_RULING_SUFFIX,
@@ -544,7 +553,7 @@ def _eic_revisions(session, *, edition_date, client, clock, hold_ids: set[int], 
     for sid, detail in requests:
         story = session.get(Story, sid)
         version = versions[sid]
-        evidence = evidence_of.get(sid) or []
+        evidence = version_evidence(version, evidence_of.get(sid) or [])
         corr = correlation_id("ER", edition_date, sid)
         request = post_message(
             session, run_variant=MAS, edition_date=edition_date, sender="eic", recipient="reporter",

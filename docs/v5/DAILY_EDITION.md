@@ -446,6 +446,23 @@ M 組頁尾的撰稿數照版面上有全文的稿計算。
 - 記者沒有可用的修改（解析失敗或正文空白）：不寫新版，發 `STILL_BAD` CHALLENGE（`"記者沒有可用的修改，查核員的異議沒有解決"`）。12-21 以前會把原文照抄成新版並標 checked。
 - 不新增模型呼叫、不改提示詞，`request_hash` 不變。
 
+### 引用編號（2026-12-29，12/30 那期起生效）
+
+`[Sn]` 指的是**這一版稿** `source_ids` 的第 n 個來源。解析規則只有一份，在 `daily/citations.py`：
+
+```python
+CITATION: re.Pattern                                  # [1]、[S1]、[S1, S2]、[S1、S3]
+numbers_in(marker: str) -> list[int]
+out_of_range(version, n_sources: int) -> list[int]    # body 與 why_it_matters 裡超出來源清單的編號
+# daily/mas/checks.py
+version_evidence(version, evidence) -> list[EvidenceItem]   # 依 version.source_ids 重建證據包，順序相同
+```
+
+- 排版：`render._cite` 把同一個括號裡的多個來源拆成各自的連結；對不到來源清單的編號原樣留著。
+- 主編退稿（`desk_review`）與總編退稿（`_eic_revisions`）：記者改稿、仲裁、重驗都用 `version_evidence(...)`，查核時刪掉的來源不會再出現。只有刪過來源的稿 `request_hash` 會變。
+- 放行前檢查：`_check_and_maybe_revise` 發現超出範圍就發 `CHALLENGE`（只有這個問題時 `problem="BAD_CITATION"`，不呼叫查核員模型），`_revise` 與 `program_problems` 重驗時也查，仍不過就停在 `challenged`。
+- 只擋得住「超出範圍」，擋不住「編號在範圍內但指錯來源」；後者靠證據包與來源清單順序一致來避免。縮稿後仍不重驗。
+
 ## 試編紀錄（2026-10-26，production DB 複本，報紙日期 10/27）
 
 - 1,743 個候選事件 → 編輯會議合併 8 組（巴西、塞爾維亞、委內瑞拉的中英文報導；五中全會三個事件；福田康夫；Anthropic IPO 等）→ 42 則：頭版 6、各版 36。
@@ -651,7 +668,7 @@ _eic_revisions(session, *, edition_date, client, clock, hold_ids, evidence_of, r
 - 總編請求 user＝`{"max": 2, "front": [{"story_id", "headline", "deck", "summary"}]}`；只列最新 page plan 頭版裡 `status=checked`、非 HOLD 的稿；`summary`＝`rich_fields` 的 S1 摘要（200 字、有注入標記給空字串），不看 `MAS_RICH_CONTEXT`。記者已降級或額度用完時整段跳過。
 - 護欄：只收 `front` 裡、不重複、`detail` 非空（截 200 字）的前 2 篇；回應無效＝不退稿（不發訊息）。
 - 每篇：`eic → reporter` 的 `REQUEST_REVISION`（`target_version`＝原版、`correlation_id`＝`ER-YYYYMMDD-NNN`、payload `{"detail", "by": "eic"}`）→ 記者請求（`REPORTER_SYSTEM`＋`DRAFT_SCHEMA`，user 含要求、原稿標題／導言／正文、證據塊）。
-  - `REVISE` 且有標題、正文 → 寫新版（`caused_by_message_id`＝退稿訊息、`source_ids` 不變、`status=draft`），發 `reporter → eic` 的 `REVISION_DONE`（`{"new_version", "change"}`），再走原查核流程 `_check_and_maybe_revise`（同一個 `ER-` correlation_id；可能 CHALLENGE／RELEASE／HOLD）。
+  - `REVISE` 且有標題、正文 → 寫新版（`caused_by_message_id`＝退稿訊息、`source_ids` 不變、`status=draft`；證據塊自 2026-12-29 起用 `version_evidence`，見「引用編號」），發 `reporter → eic` 的 `REVISION_DONE`（`{"new_version", "change"}`），再走原查核流程 `_check_and_maybe_revise`（同一個 `ER-` correlation_id；可能 CHALLENGE／RELEASE／HOLD）。
   - `REBUT` → 發 `reporter → eic` 的 `REBUT`（`{"reason", "target_version"}`），原稿不動。回應無效 → 原稿不動，只記 `layout_log`。
 - 修稿重驗後變 HOLD 的稿不改 page plan，跟其他 HOLD 稿一樣由發佈前的人工核可擋下。
 - 最多 1 次總編呼叫＋每篇 1 次記者呼叫（＋查核流程）；訊息計入 `MAX_MESSAGES`。關閉時請求逐字不變。
@@ -821,7 +838,7 @@ discussion_log: list[str]                   # 各回合經過與跳過原因；�
 
 - 系統提示詞是 `arbitrate_system(kind)`，總編仲裁用獨立的系統提示詞（不用 `EIC_SYSTEM`，因為它限定總編只決定版位）。schema 是 `arbitrate_schema(kind)`，回 `{side: CHECKER|EDITOR|REPORTER, why}`。user 是 `{dispute, rebut, story: {headline, deck, body}, evidence: 證據塊}`。
 - 結果記在 payload（DECISION 發出即標 handled）：`{action: "ARBITRATE", dispute: kind, side, by: eic|program, why, program_reason?}`。總編回應無效時，判給提出異議的一方，`by=program`。
-- 程式護欄（只限 kind=checker）：`program_problems(version, evidence)` 有問題時，總編不能判 REPORTER，一律改成 CHECKER 並寫 `program_reason`。問題有兩種：數字在證據裡找不到，或稿件 `source_ids` 仍引用已刪除的來源。
+- 程式護欄（只限 kind=checker）：`program_problems(version, evidence)` 有問題時，總編不能判 REPORTER，一律改成 CHECKER 並寫 `program_reason`。問題有三種：數字在證據裡找不到、稿件 `source_ids` 仍引用已刪除的來源、正文的 `[Sn]` 超出來源清單。
 - T2 的接法（`review._checker_llm`，只在開關打開而且這次判斷是記者反駁後的重判）：
   - 查核員接受反駁（不是 CHALLENGE）：**2026-12-21 起不論開關**，先跑 `program_problems(version, evidence)`；有問題發 `fact_checker → reporter CHALLENGE`（`{problem: "STILL_BAD", detail: "查核員接受反駁，但程式重驗仍不過：…"}`），稿件停在 challenged；沒問題才標 checked 並發 `system → reporter RELEASE`（`"查核員接受記者反駁，程式重驗通過，放行"`）。12-21 以前只在開關打開時發 RELEASE，而且不跑程式重驗。
   - 查核員仍 CHALLENGE，而且沒轉成 HOLD：呼叫 `arbitrate`。

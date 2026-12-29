@@ -26,9 +26,10 @@ from sqlalchemy import select
 from ...config import get_settings
 from ...llm.records import last_record_id
 from ...models import AgentMessage, Story
+from ..citations import out_of_range
 from ..store import MAS, latest_version, write_story_version
 from ..writer import unsupported_numbers
-from .checks import Pitch, _Draft, _evidence_text, _parse, evidence_has_injection
+from .checks import Pitch, _Draft, _evidence_text, _parse, evidence_has_injection, version_evidence
 from .prompts import (
     DESK_PROBLEMS,
     DESK_REVIEW_SCHEMA,
@@ -329,6 +330,9 @@ def program_problems(version, evidence) -> list[str]:
     kept = {item.item_id for item in evidence if item.item_id is not None}
     if any(i not in kept for i in version.source_ids or []):
         problems.append("稿件仍引用已刪除的來源")
+    missing = out_of_range(version, len(version.source_ids or evidence))
+    if missing:
+        problems.append(f"正文引用了來源清單沒有的編號：{'、'.join(f'S{n}' for n in missing)}")
     return problems
 
 
@@ -440,7 +444,7 @@ def desk_review(session, *, edition_date, pitches: list[Pitch], client, clock, h
         sid, problem, detail = request
         version = versions[sid][1]
         story = session.get(Story, sid)
-        evidence = evidence_of.get(sid) or []
+        evidence = version_evidence(version, evidence_of.get(sid) or [])
         corr = correlation_id("DE", edition_date, sid)
         message = post_message(
             session, run_variant=MAS, edition_date=edition_date, sender="section_editor", recipient="reporter",
