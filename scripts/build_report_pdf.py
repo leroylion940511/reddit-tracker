@@ -4,7 +4,7 @@
     uv run --with pypdf python scripts/build_report_pdf.py --out site/report-draft
 
 封面的個資不進 git：第一次執行會在輸出資料夾產生 `cover.json`，填好再跑一次；報告裡的 `{{作者}}` 等代稱也由它代入。
-輸出資料夾若有 `同意書.pdf`，會插在封面後面（不編頁碼）。
+輸出資料夾若有 `同意書.pdf`（掃描檔），會照系上範例放在封面後的第 ii 頁，圖寬與內文相同。
 需要 pandoc 與 Google Chrome。做法：先排一次讀出每個標題落在第幾頁，填進目錄後再排，直到頁碼不變；
 Chrome 不能從中間重新編頁碼，所以頁碼另外排一份再疊上去（目錄與摘要用羅馬數字，第一章起從 1 編）。
 
@@ -85,12 +85,14 @@ def _cover(info: dict) -> str:
 
     members = "".join(f"<tr><td>{html.escape(sid)}</td><td>{html.escape(name)}</td></tr>"
                       for sid, name in zip(_names(info, "學號"), _names(info, "組員"), strict=True))
-    # 校名與學系各一行（系上範例有「學系別」一行）
-    school = "<br>".join(html.escape(x) for x in (info.get("學校系所") or "").split()) or "〔學校系所待填〕"
+    # 照系上範例：校名系名一行，學號姓名上面另有「學系別」一行
+    parts = (info.get("學校系所") or "").split()
+    school = html.escape("".join(parts)) or "〔學校系所待填〕"
+    department = f"<div>學系別：{html.escape(parts[-1])}</div>" if len(parts) > 1 else ""
     return (
         f'<section class="cover"><div class="s">{school}<br>{show("報告類別")}</div>'
         f'<div class="t">{show("題目")}<br>{show("英文題目")}</div>'
-        f'<div><table>{members}</table></div><div>指導教授：{show("指導教授")}</div><div>{show("日期")}</div></section>'
+        f'<div>{department}<table>{members}</table></div><div>指導教授：{show("指導教授")}</div><div>{show("日期")}</div></section>'
     )
 
 
@@ -99,7 +101,18 @@ def _aliases(cover: dict) -> dict[str, str]:
     return {**(cover.get("代稱") or {}), "影片連結": cover.get("影片連結") or ""}
 
 
-def build_html(markdown: str, cover: dict, pages: dict[str, str]) -> tuple[str, dict[str, str]]:
+def _consent(scan: Path, work: Path) -> str:
+    """同意書掃描頁：取出原始掃描圖，放在封面後自成一頁。沒有檔案就不放。"""
+    if not scan.exists():
+        return ""
+    subprocess.run(["pdfimages", "-png", "-f", "1", "-l", "1", str(scan), str(work / "consent")], check=True)
+    image, *others = sorted(work.glob("consent-*.png"))
+    if others:
+        raise SystemExit("同意書第 1 頁有多張圖，請改用單張掃描的 PDF")
+    return f'<section style="break-after:page;text-align:center"><img src="{image.name}" style="width:100%;max-height:24cm"></section>'
+
+
+def build_html(markdown: str, cover: dict, pages: dict[str, str], consent: str = "") -> tuple[str, dict[str, str]]:
     """回傳（HTML, {id: 標題}）。目錄三段由內文的標題與圖表說明重建。"""
     for key, value in _aliases(cover).items():
         markdown = markdown.replace("{{%s}}" % key, value or "{{%s}}" % key)
@@ -142,7 +155,7 @@ def build_html(markdown: str, cover: dict, pages: dict[str, str]) -> tuple[str, 
     toc = f'<h2>目錄</h2>{_toc(groups["h"], pages)}<h2>圖目錄</h2>{_toc(groups["圖"], pages)}'
     toc += f'<h2 class="flow">表目錄</h2>{_toc(groups["表"], pages)}'
     page = f'<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>{html.escape(cover.get("題目") or "專題報告")}</title><style>{CSS}</style>'
-    return f"{page}<body>{_cover(cover)}{toc}{done}</body></html>", targets
+    return f"{page}<body>{_cover(cover)}{consent}{toc}{done}</body></html>", targets
 
 
 def print_pdf(page: str, pdf: Path, work: Path) -> None:
@@ -171,11 +184,11 @@ def page_label(index: int, first: int) -> str:
     """第 index 頁（從 0 起）的頁碼：封面沒有，第一章（first）之前用羅馬數字。"""
     if index == 0:
         return ""
-    return _roman(index) if index < first else str(index - first + 1)
+    return _roman(index + 1) if index < first else str(index - first + 1)
 
 
-def finish(draft: Path, output: Path, first: int, consent: Path, work: Path) -> int:
-    """疊上頁碼、插入同意書，回傳總頁數。"""
+def finish(draft: Path, output: Path, first: int, work: Path) -> int:
+    """疊上頁碼，回傳總頁數。"""
     from pypdf import PdfReader, PdfWriter
 
     writer = PdfWriter(clone_from=draft)
@@ -187,8 +200,6 @@ def finish(draft: Path, output: Path, first: int, consent: Path, work: Path) -> 
     overlay = PdfReader(numbers)
     for page, mark in zip(writer.pages, overlay.pages):
         page.merge_page(mark)
-    if consent.exists():
-        writer.merge(1, consent, import_outline=False)
     writer.compress_identical_objects()
     writer.write(output)
     return len(writer.pages)
@@ -212,8 +223,9 @@ def main() -> None:
         shutil.copytree(args.source.parent / "figures", work / "figures")
         draft = work / "report.pdf"
         labels: dict[str, str] = {}
+        consent_page = _consent(consent, work)
         for _ in range(5):  # 填入頁碼可能讓目錄變長，排到頁碼不再變動為止
-            page, targets = build_html(markdown, cover, labels)
+            page, targets = build_html(markdown, cover, labels, consent_page)
             print_pdf(page, draft, work)
             where = heading_pages(draft)
             missing = [text for key, text in targets.items() if key not in where]
@@ -226,7 +238,7 @@ def main() -> None:
             labels = found
         else:
             raise SystemExit("目錄頁碼排了 5 次仍不穩定")
-        total = finish(draft, output, first, consent, work)
+        total = finish(draft, output, first, work)
     print(f"{output}（共 {total} 頁，正文從第 {first + 1} 頁起）")
     todo = re.findall(r"〔[^〕]*(?:待|填)[^〕]*〕", markdown)
     todo += [f"封面：{key}" for key, value in cover.items() if not value]
