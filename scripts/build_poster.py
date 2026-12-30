@@ -62,12 +62,15 @@ def workflow() -> str:
     return f'<svg viewBox="0 0 1102 224"><defs>{heads}</defs>{"".join(items)}</svg>'
 
 
-def video(url: str) -> str:
+REPO = "https://github.com/leroylion940511/reddit-tracker"
+
+
+def qr(url: str, label: str) -> str:
     if not url:
-        return '<div class="qr none">demo 影片<br>QR code<br>（待補）</div>'
+        return f'<div class="qr none">{label}<br>QR code<br>（待補）</div>'
     import segno
 
-    return f'<div><div class="qr">{segno.make(url, error="m").svg_inline(omitsize=True, border=0)}</div><small>demo 影片</small></div>'
+    return f'<div><div class="qr">{segno.make(url, error="m").svg_inline(omitsize=True, border=0)}</div><small>{label}</small></div>'
 
 
 def days(total: int = 64, pipeline: int = 4) -> str:
@@ -84,7 +87,7 @@ def main() -> None:
     missing = [key for key in ("海報標頭", "題目", "英文題目", "指導教授", "組員") if not info.get(key)]
     for key in ("海報標頭", "題目", "英文題目", "指導教授", "組員"):
         page = page.replace("{{%s}}" % key, html.escape(info.get(key) or f"〔{key}〕"))
-    page = (page.replace("{{流程圖}}", workflow()).replace("{{影片}}", video(info.get("影片連結", ""))).replace("{{出刊}}", days())
+    page = (page.replace("{{流程圖}}", workflow()).replace("{{影片}}", qr(info.get("影片連結", ""), "demo 影片")).replace("{{程式碼}}", qr(REPO, "程式碼 GitHub")).replace("{{出刊}}", days())
             .replace("{{圖}}", (ROOT / "docs/figures").as_uri()))
     pdf = out / f"{info.get('檔名', '專題').removesuffix('報告書')}海報.pdf"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
